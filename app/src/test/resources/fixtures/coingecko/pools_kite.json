@@ -1,0 +1,102 @@
+{
+  "data": [
+    {
+      "id": "solana_Dvz9evHokb4ryuRLN8G7JZdjF2aTyYcJG8yXnagGGs7c",
+      "type": "pool",
+      "attributes": {
+        "base_token_price_usd": "205.0",
+        "quote_token_price_usd": "0.8312",
+        "token_price_usd": "0.8312",
+        "address": "Dvz9evHokb4ryuRLN8G7JZdjF2aTyYcJG8yXnagGGs7c",
+        "name": "SOL / KITE",
+        "pool_created_at": "2024-09-02T10:00:00Z",
+        "fdv_usd": "410000",
+        "market_cap_usd": null,
+        "price_change_percentage": {
+          "h1": "0.3",
+          "h24": "5.0"
+        },
+        "transactions": {
+          "m5": {
+            "buys": 1,
+            "sells": 2,
+            "buyers": 1,
+            "sellers": 2
+          },
+          "h1": {
+            "buys": 1904,
+            "sells": 1733,
+            "buyers": 952,
+            "sellers": 866
+          },
+          "h6": {
+            "buys": 9000,
+            "sells": 8800
+          },
+          "h24": {
+            "buys": 40000,
+            "sells": 39000
+          }
+        },
+        "volume_usd": {
+          "h1": "5120.4",
+          "h24": "88210.9"
+        },
+        "reserve_in_usd": "4206880.11"
+      },
+      "relationships": {
+        "base_token": {
+          "data": {
+            "id": "solana_So11111111111111111111111111111111111111112",
+            "type": "token"
+          }
+        },
+        "quote_token": {
+          "data": {
+            "id": "solana_AbT9GUPfMcU3QdHUTWynZCa2Qn9zpMzHjoBdhm3ALxLz",
+            "type": "token"
+          }
+        },
+        "dex": {
+          "data": {
+            "id": "orca",
+            "type": "dex"
+          }
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "id": "solana_So11111111111111111111111111111111111111112",
+      "type": "token",
+      "attributes": {
+        "address": "So11111111111111111111111111111111111111112",
+        "name": "Wrapped SOL",
+        "symbol": "SOL",
+        "decimals": 9,
+        "image_url": null,
+        "coingecko_coin_id": null
+      }
+    },
+    {
+      "id": "solana_AbT9GUPfMcU3QdHUTWynZCa2Qn9zpMzHjoBdhm3ALxLz",
+      "type": "token",
+      "attributes": {
+        "address": "AbT9GUPfMcU3QdHUTWynZCa2Qn9zpMzHjoBdhm3ALxLz",
+        "name": "Kite",
+        "symbol": "KITE",
+        "decimals": 6,
+        "image_url": null,
+        "coingecko_coin_id": null
+      }
+    },
+    {
+      "id": "orca",
+      "type": "dex",
+      "attributes": {
+        "name": "Orca Whirlpool"
+      }
+    }
+  ]
+}

@@ -60,8 +60,10 @@ class InputParserTest {
 
     @Test
     fun `birdeye and solscan token links give a mint hint`() {
-        assertEquals(AddressHint.MINT, (found("https://birdeye.so/token/$mint?chain=solana") as CheckTarget.Address).hint)
-        assertEquals(AddressHint.MINT, (found("https://solscan.io/token/$mint") as CheckTarget.Address).hint)
+        val birdeye = found("https://birdeye.so/token/$mint?chain=solana") as CheckTarget.Address
+        val solscan = found("https://solscan.io/token/$mint") as CheckTarget.Address
+        assertEquals(AddressHint.MINT, birdeye.hint)
+        assertEquals(AddressHint.MINT, solscan.hint)
     }
 
     @Test

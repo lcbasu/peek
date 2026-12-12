@@ -28,7 +28,8 @@ object InputParser {
     private val URL = Regex("""https?://[^\s<>"']+""", RegexOption.IGNORE_CASE)
     private val BARE_ADDRESS =
         Regex("""(?<![1-9A-HJ-NP-Za-km-z])[1-9A-HJ-NP-Za-km-z]{32,44}(?![1-9A-HJ-NP-Za-km-z])""")
-    private val DOLLAR_TICKER = Regex("""(?<![A-Za-z0-9$])\$([A-Za-z][A-Za-z0-9]{0,${MAX_TICKER_LENGTH - 1}})(?![A-Za-z0-9])""")
+    private val DOLLAR_TICKER =
+        Regex("""(?<![A-Za-z0-9$])\$([A-Za-z][A-Za-z0-9]{0,${MAX_TICKER_LENGTH - 1}})(?![A-Za-z0-9])""")
     private val LONE_TICKER = Regex("""^\$?([A-Za-z][A-Za-z0-9]{1,${MAX_TICKER_LENGTH - 1}})$""")
     private val EVM_ADDRESS = Regex("""\b0x[0-9a-fA-F]{40}\b""")
     private val CASE_FOLDED = Regex("""^[1-9a-km-z]{32,44}$""")

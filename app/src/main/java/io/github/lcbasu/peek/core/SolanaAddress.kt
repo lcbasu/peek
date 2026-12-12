@@ -31,7 +31,9 @@ value class SolanaAddress private constructor(
         fun parseOrNull(raw: String): SolanaAddress? = (validate(raw) as? AddressValidation.Valid)?.address
 
         fun fromBytes(bytes: ByteArray): SolanaAddress {
-            require(bytes.size == PUBLIC_KEY_BYTES) { "A Solana public key is $PUBLIC_KEY_BYTES bytes, got ${bytes.size}" }
+            require(bytes.size == PUBLIC_KEY_BYTES) {
+                "A Solana public key is $PUBLIC_KEY_BYTES bytes, got ${bytes.size}"
+            }
             return SolanaAddress(Base58.encode(bytes))
         }
     }

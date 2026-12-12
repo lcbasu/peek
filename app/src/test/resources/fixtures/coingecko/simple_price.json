@@ -1,0 +1,17 @@
+{
+  "data": {
+    "id": "x",
+    "type": "simple_token_price",
+    "attributes": {
+      "token_prices": {
+        "So11111111111111111111111111111111111111112": "205.0",
+        "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3": "0.018",
+        "7xKpVktaS8Mrnxy3cSUydcMViYCkHjDS23pDZH9Rpump": "0.00041",
+        "Fdzx2Y334eHhLeqTunsfi1h4sGGdhdjsQQnh4HDcdZsd": null
+      },
+      "h24_price_change_percentage": {
+        "So11111111111111111111111111111111111111112": "1.2"
+      }
+    }
+  }
+}
