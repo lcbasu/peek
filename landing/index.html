@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peek: check any Solana token without leaving the chat</title>
+<meta name="description" content="Long-press a Solana address in Telegram, X or Chrome and tap Peek. Five plain facts from CoinGecko slide up over the chat. Read-only Android app.">
+<meta property="og:title" content="Peek: check any Solana token without leaving the chat">
+<meta property="og:description" content="Long-press an address, tap Peek, read five plain facts from CoinGecko. Read-only, never trades.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F5F3EC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='9' fill='%23121411'/%3E%3Cpath d='M7 19.5a9 9 0 0 1 18 0z' fill='%23DCEF5E'/%3E%3Ccircle cx='16' cy='16.2' r='3' fill='%23121411'/%3E%3Cpath d='M5.5 19.5h21' stroke='%23F5F3EC' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* Instrument Serif and Inter, both SIL OFL 1.1 (see /licenses in the repo). */
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Inter;src:url(fonts/inter-var.woff2) format("woff2");font-weight:100 900;font-display:swap}
+/* Styles below are the approved mocks' own rules (mocks.html), kept only where this page uses them. */
+:root{
+  --paper:#F5F3EC; --paper-2:#ECE9DF; --panel:#FFFFFF; --ink:#121411; --ink-2:#3E423B; --ink-3:#73776E; --rule:#DEDACE; --rule-2:#C9C4B5;
+  --cit:#DCEF5E; --cit-2:#EEF8B4; --cit-ink:#3D4A00;
+  --clear:#166C43; --clear-bg:#E2F0E6; --look:#8E5600; --look-bg:#F8ECD3; --stop:#AE3220; --stop-bg:#F7E0DA;
+  --serif:"Instrument Serif","Iowan Old Style",Georgia,serif;
+  --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  --droid:Roboto,"Google Sans",-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;font:15px/1.5 var(--sans);color:var(--ink);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.note{font-size:13px;color:var(--ink-3)}
+.lp{font-family:var(--sans);color:var(--ink);background:var(--paper)}
+.lp .nav{display:flex;align-items:center;gap:24px;padding:20px 44px;font-size:14px}
+.lp .nav .wm{font:400 30px/1 var(--serif);display:flex;align-items:center;gap:9px}
+.lp .nav .sp{flex:1}
+.lp .nav a{text-decoration:none;color:var(--ink-2)}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 14px/1 var(--sans);padding:12px 18px;border-radius:999px;text-decoration:none;border:1px solid var(--ink);white-space:nowrap}
+.btn.pri{background:var(--ink);color:var(--paper)}
+.btn.sec{background:transparent;color:var(--ink)}
+.btn.sm{padding:8px 13px;font-size:13px}
+.hero{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;padding:30px 44px 48px;align-items:center}
+.hero h3{font:400 50px/1.04 var(--serif);margin:0 0 18px;letter-spacing:-.015em}
+.hero h3 mark{background:linear-gradient(transparent 12%,var(--cit) 12%,var(--cit) 88%,transparent 88%);color:inherit;padding:0 4px;margin:0 -2px}
+.hero p{font-size:17px;color:var(--ink-2);margin:0 0 24px;max-width:470px}
+.hero .ctas{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hero .fine{font-size:12.5px;color:var(--ink-3);margin-top:16px;display:flex;gap:14px;flex-wrap:wrap}
+.hero .fine span{display:inline-flex;align-items:center;gap:6px}
+.lp-band{padding:50px 44px;border-top:1px solid var(--rule)}
+.lp-band h4{font:400 40px/1.08 var(--serif);margin:0 0 10px;max-width:640px;letter-spacing:-.01em}
+.lp-band p.k{color:var(--ink-2);margin:0 0 30px;max-width:580px;font-size:16px}
+.lp-dark{background:var(--ink);color:#EDEBE3}
+.lp-dark p.k{color:#B9BAB0}
+.prob{display:grid;grid-template-columns:270px 40px 1fr;gap:16px;align-items:center}
+.apps4{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.app4{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.app4 .t{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-3)}
+.app4 .q{font-size:14.5px;margin-top:6px}
+.app4 .bar{height:4px;background:var(--paper-2);border-radius:2px;margin-top:10px;overflow:hidden}
+.app4 .bar span{display:block;height:100%;background:var(--ink-2)}
+.total{margin-top:14px;display:flex;justify-content:space-between;font-size:14px;border-top:1px solid var(--rule);padding-top:10px}
+.bubble{background:var(--panel);border:1px solid var(--rule);border-radius:16px 16px 16px 4px;padding:12px 14px;font-size:14px}
+.bubble .who{font-size:12.5px;color:#2F6EA5;font-weight:600}
+.mono{font-family:var(--mono)}
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.way{background:var(--panel);border:1px solid var(--rule);border-radius:16px;padding:18px}
+.way .ill{height:170px;border-radius:10px;background:var(--paper);border:1px solid var(--rule);margin-bottom:14px;position:relative;overflow:hidden}
+.way h5{font:600 16px/1.3 var(--sans);margin:0 0 4px}
+.way p{margin:0;color:var(--ink-2);font-size:14px}
+.way .tag{font:11.5px var(--mono);color:var(--ink-3);margin-top:10px}
+.anat{display:grid;grid-template-columns:270px 1fr;gap:40px;align-items:center}
+.map{font-size:14px}
+.map .m{display:grid;grid-template-columns:24px 1fr 1fr;gap:12px;padding:11px 0;border-top:1px solid #34372F;align-items:start}
+.map .m:first-child{border-top:0}
+.map .m .i{color:var(--cit)}
+.map .m code{font:12px/1.5 var(--mono);color:#C8CBBE;background:#1E211C;border-radius:5px;padding:2px 6px;display:inline-block}
+.map .m .pl{color:#EDEBE3}
+.proof{display:grid;grid-template-columns:1fr 1fr 1fr;gap:22px;align-items:start}
+.stat{border-top:1px solid var(--ink);padding-top:12px}
+.stat b{font:400 44px/1 var(--serif);display:block}
+.stat span{font-size:13.5px;color:var(--ink-2)}
+.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:34px}
+.trust div{font-size:14px;color:var(--ink-2)}
+.trust div b{display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:600;margin-bottom:4px}
+.cta{text-align:center;padding:70px 56px 40px}
+.cta h4{margin:0 auto 12px;max-width:none}
+.cta p{color:var(--ink-2);margin:0 0 24px}
+.foot{display:flex;gap:18px;flex-wrap:wrap;padding:20px 44px;border-top:1px solid var(--rule);font-size:12.5px;color:var(--ink-3);align-items:center}
+.foot .sp{flex:1}
+.phone{width:412px;height:915px;border-radius:46px;background:#0E0F0E;padding:9px;box-shadow:0 1px 2px rgba(0,0,0,.2),0 24px 50px -28px rgba(20,20,10,.55);position:relative}
+.phone>.scr{width:394px;height:897px;border-radius:38px;overflow:hidden;position:relative;background:var(--paper);font-family:var(--droid);color:var(--ink)}
+.sb{height:40px;display:flex;align-items:center;padding:0 26px 0 30px;font:500 14px/1 var(--droid);position:relative;z-index:5}
+.sb .cam{position:absolute;left:50%;top:12px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#0E0F0E}
+.sb .ic{margin-left:auto;display:flex;gap:6px;align-items:center}
+.gn{position:absolute;bottom:8px;left:50%;width:120px;height:4px;margin-left:-60px;border-radius:2px;background:#1a1a1a;opacity:.85;z-index:20}
+.gn.lt{background:#fff}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:18px}
+.pill{display:inline-flex;align-items:center;gap:5px;font:600 12px/1 var(--sans);padding:5px 9px;border-radius:999px;white-space:nowrap}
+.pill.clear{background:var(--clear-bg);color:var(--clear)}
+.pill.stop{background:var(--stop-bg);color:var(--stop)}
+.attr{font:500 11.5px/1 var(--sans);color:var(--ink-3);display:flex;align-items:center;gap:6px}
+.tok{width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:700 14px/1 var(--sans);flex:0 0 auto}
+.tg{background:#DCE3D6;height:calc(100% - 40px);position:relative}
+.tg .hd{display:flex;align-items:center;gap:12px;padding:6px 14px 10px;background:#fff;border-bottom:1px solid #E4E4E4}
+.tg .av{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:600 15px var(--droid)}
+.tg .ttl{font:600 16px/1.2 var(--droid)}
+.tg .sub2{font:13px/1.2 var(--droid);color:#7C8B95}
+.tg .msgs{padding:12px 12px;display:flex;flex-direction:column;gap:8px}
+.tg .m{background:#fff;border-radius:14px 14px 14px 4px;padding:8px 11px 6px;max-width:82%;font:15px/1.38 var(--droid);box-shadow:0 1px 1px rgba(0,0,0,.08)}
+.tg .m .w{font:600 13.5px/1.3 var(--droid);margin-bottom:2px}
+.tg .m .tm{font-size:11.5px;color:#9AA4AC;text-align:right;margin-top:2px}
+.tg .m.me{align-self:flex-end;background:#E9F8D9;border-radius:14px 14px 4px 14px}
+.tg .m .addr{font-family:var(--mono);font-size:13.5px;word-break:break-all}
+.sel{background:#C7E4F9;box-shadow:0 0 0 1px #C7E4F9}
+.tg .inp{position:absolute;bottom:0;left:0;right:0;height:72px;background:#fff;display:flex;align-items:center;gap:12px;padding:0 16px 18px;color:#9AA4AC;font:16px var(--droid)}
+.tmenu{position:absolute;background:#fff;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.22);display:flex;font:500 14.5px/1 var(--droid);overflow:hidden;z-index:10}
+.tmenu span{padding:13px 14px;white-space:nowrap}
+.tmenu span.pk{background:var(--cit-2);color:var(--cit-ink);font-weight:600;display:flex;gap:6px;align-items:center}
+.scrim{position:absolute;inset:0;background:rgba(14,15,13,.42);z-index:6}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--paper);border-radius:26px 26px 0 0;z-index:8;padding:8px 18px 30px;font-family:var(--sans)}
+.sheet .grab{width:36px;height:4px;border-radius:2px;background:var(--rule-2);margin:2px auto 12px}
+.sh-top{display:flex;align-items:center;gap:12px}
+.sh-top .nm{font:600 17px/1.2 var(--sans)}
+.sh-top .ad{font:12px/1.3 var(--mono);color:var(--ink-3)}
+.sh-top .px{margin-left:auto;text-align:right;font:600 16px/1.2 var(--sans)}
+.sh-top .px small{display:block;font:500 12.5px/1.3 var(--sans)}
+.dn{color:var(--stop)}
+.verdict{display:flex;align-items:center;gap:10px;margin:14px 0 4px;padding:12px 14px;border-radius:14px}
+.verdict b{font:400 25px/1.1 var(--serif);white-space:nowrap}
+.verdict span{font-size:12px;margin-left:auto;text-align:right;max-width:140px;line-height:1.3}
+.verdict.stop{background:var(--stop-bg);color:var(--stop)}
+.verdict.clear{background:var(--clear-bg);color:var(--clear)}
+.lines{margin:6px 0 0}
+.ln{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:11px 0;border-top:1px solid var(--rule);align-items:start}
+.ln:first-child{border-top:0}
+.ln .ic{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;border:1px solid var(--rule)}
+.ln .ic.r{color:var(--stop);border-color:#EBC6BE;background:#FBEFEC}
+.ln .tx{font:15px/1.36 var(--sans)}
+.ln .tx small{display:block;font:11.5px/1.4 var(--mono);color:var(--ink-3);margin-top:2px}
+.sh-meta{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-top:8px;padding-top:10px;border-top:1px solid var(--rule)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px 16px}
+.tile{height:70px;border-radius:22px;background:#33353A;display:flex;align-items:center;gap:12px;padding:0 16px;font:500 14.5px/1.2 var(--droid)}
+.tile small{display:block;font:13px/1.2 var(--droid);color:#A9ABB0}
+.tile.on{background:#C9D9F5;color:#16243D}
+.tile.on small{color:#3A4A66}
+.tile.pk{background:var(--cit);color:#1B2200}
+.tile.pk small{color:#4C5A10}
+main{max-width:1200px;margin:0 auto}
+.lp .nav a.btn.pri{color:var(--paper)}
+a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+@media (max-width:860px){
+  .lp .nav{padding:16px 20px;gap:14px;flex-wrap:wrap}
+  .lp .nav a:not(.btn){display:none}
+  .hero,.prob,.ways,.anat,.proof,.trust{grid-template-columns:1fr}
+  .hero{padding:20px 20px 36px}
+  .hero h3{font-size:38px}
+  .lp-band{padding:36px 20px}
+  .lp-band h4{font-size:30px}
+  .cta{padding:48px 20px 32px}
+  .foot{padding:16px 20px}
+  .prob>svg{transform:rotate(90deg);margin:0 auto}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none"><symbol fill="none" id="i-drop" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M12 3.5c3 3.6 6 7 6 10.2a6 6 0 0 1-12 0C6 10.5 9 7.1 12 3.5z"></path></symbol><symbol fill="none" id="i-freeze" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5 12 6.5l2.5-2M9.5 19.5 12 17.5l2.5 2"></path></symbol><symbol fill="none" id="i-mint" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8"></circle><path d="M12 8.5v7M8.5 12h7"></path></symbol><symbol fill="none" id="i-people" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"></path><circle cx="17" cy="9" r="2.4"></circle><path d="M16.2 14.1c2.4.2 4 1.9 4.4 4.9"></path></symbol><symbol fill="none" id="i-sell" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M3 7l6 6 4-4 8 8M15 17h6v-6"></path></symbol><symbol fill="none" id="i-clock" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></symbol><symbol fill="none" id="i-shieldok" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.4-3 7.8-7 9.5-4-1.7-7-5.1-7-9.5V6z"></path><path d="M8.8 12.2l2.2 2.2 4.3-4.4"></path></symbol><symbol fill="none" id="i-check" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"></path></symbol><symbol fill="none" id="i-alert" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M12 4l9 16H3z"></path><path d="M12 10v4.5M12 17.2v.3"></path></symbol><symbol fill="none" id="i-copy" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="12" rx="2.5" width="12" x="8" y="8"></rect><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"></path></symbol><symbol fill="none" id="i-lock" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><rect height="10" rx="2.5" width="14" x="5" y="10.5"></rect><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"></path></symbol><symbol fill="none" id="i-eye" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"></path><circle cx="12" cy="12" r="3"></circle></symbol><symbol fill="none" id="i-download" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"></path></symbol><symbol fill="none" id="i-play" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"></path></symbol><symbol fill="none" id="i-code" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"></path></symbol><symbol fill="none" id="i-key" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><circle cx="8" cy="15" r="4"></circle><path d="M11 12l8-8M16 7l2 2"></path></symbol><symbol fill="none" id="i-dots" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><circle cx="12" cy="5.5" r="1.3"></circle><circle cx="12" cy="12" r="1.3"></circle><circle cx="12" cy="18.5" r="1.3"></circle></symbol><symbol fill="none" id="i-back" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M15 6l-6 6 6 6"></path></symbol><symbol fill="none" id="i-bt" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M7 7.5l10 9-5 4.5V3l5 4.5-10 9"></path></symbol><symbol fill="none" id="i-torch" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M8 3h8v4l-2 3v11h-4V10L8 7z"></path></symbol><symbol fill="none" id="i-wifi" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M2 9.3a14 14 0 0 1 20 0M5 12.8a10 10 0 0 1 14 0M8.5 16.2a5 5 0 0 1 7 0M12 19.5h.01"></path></symbol><symbol fill="none" id="i-link" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3A4 4 0 0 0 13 5.3l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 18.7l1-1"></path></symbol><symbol fill="none" id="i-msg" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"></path></symbol><symbol id="mark" viewbox="0 0 32 32"><rect fill="#121411" height="30" rx="9" width="30" x="1" y="1"></rect><path d="M7 19.5a9 9 0 0 1 18 0z" fill="#DCEF5E"></path><circle cx="16" cy="16.2" fill="#121411" r="3"></circle><path d="M5.5 19.5h21" stroke="#F5F3EC" stroke-linecap="round" stroke-width="1.6"></path><rect fill="#F5F3EC" height="2" opacity=".55" rx="1" width="12" x="10" y="23"></rect></symbol></svg>
+<main>
+<section class="lp" id="top"><div class="nav"><span class="wm"><svg aria-hidden="true" height="30" width="30"><use href="#mark"></use></svg>peek</span><span class="sp"></span><a href="#how">How it works</a><a href="#safety">Safety</a><a href="https://github.com/lcbasu/peek">GitHub</a><a class="btn pri sm" href="https://github.com/lcbasu/peek/releases/latest"><svg aria-hidden="true" height="16" width="16"><use href="#i-download"></use></svg>Get the APK</a></div><div class="hero"><div>
+<h3>Check any Solana token <mark>without leaving the chat</mark>.</h3>
+<p>Long-press an address in Telegram, X or Chrome and tap Peek. A sheet slides up over the chat with five plain facts from CoinGecko: can it be frozen, can more be printed, who holds it, how deep the pool is, and who is selling.</p>
+<div class="ctas"><a class="btn pri" href="https://github.com/lcbasu/peek/releases/latest"><svg aria-hidden="true" height="17" width="17"><use href="#i-download"></use></svg>Download for Android</a><a class="btn sec" href="https://github.com/lcbasu/peek#demo"><svg aria-hidden="true" height="16" width="16"><use href="#i-play"></use></svg>Watch the 3-minute demo</a></div>
+<div class="fine"><span><svg aria-hidden="true" height="15" width="15"><use href="#i-shieldok"></use></svg>Read-only. Peek never trades.</span><span><svg aria-hidden="true" height="15" width="15"><use href="#i-lock"></use></svg>Sign-in only, no transactions</span><span>Android 10+</span></div>
+</div><div><div style="zoom:.68;display:flex;justify-content:center"><div class="phone"><div class="scr"><div class="sb"><span>14:22</span><span class="cam"></span><span class="ic"><svg height="14" viewbox="0 0 16 14" width="16"><path d="M1 13h2.5V9H1zM5 13h2.5V6.5H5zM9 13h2.5V4H9zM13 13h2.5V1H13z" fill="#121411"></path></svg><svg height="14" viewbox="0 0 24 20" width="17"><path d="M12 18.5 1.5 6.5a15 15 0 0 1 21 0z" fill="#121411"></path></svg><svg height="13" viewbox="0 0 26 13" width="24"><rect fill="none" height="11.6" opacity=".55" rx="3" stroke="#121411" stroke-width="1.2" width="21.6" x=".7" y=".7"></rect><rect fill="#121411" height="8" rx="1.6" width="14.5" x="2.5" y="2.5"></rect><rect fill="#121411" height="4.6" opacity=".55" rx=".8" width="1.8" x="23.5" y="4.2"></rect></svg><span style="font-size:13px">71%</span></span></div><div class="tg">
+<div class="hd"><svg aria-hidden="true" height="22" width="22"><use href="#i-back"></use></svg><div class="av" style="background:#C2775A">A</div><div><div class="ttl">Alpha Callers</div><div class="sub2">18,412 members</div></div><span style="margin-left:auto;color:#7C8B95"><svg aria-hidden="true" height="22" width="22"><use href="#i-dots"></use></svg></span></div>
+<div class="msgs">
+<div class="m"><div class="w" style="color:#3E8E5E">degen_dina</div>anyone still in WEN? chart looks dead<div class="tm">14:16</div></div>
+<div class="m"><div class="w" style="color:#B5562E">alpha_caller</div>$MOON next 100x. Dev is based, LP burned, CTO incoming. Get in before CT wakes up<div class="tm">14:19</div></div>
+<div class="m"><div class="w" style="color:#B5562E">alpha_caller</div>CA <span class="addr">7xKpVktaS8Mrnxy3cSUydcMViYCkHjDS23pDZH9Rpump</span><div class="tm">14:19</div></div>
+<div class="m"><div class="w" style="color:#5263B8">sol_sam</div>aped 2 SOL lfg<div class="tm">14:20</div></div>
+<div class="m me">is LP actually burned? checking<div class="tm">14:21 ✓✓</div></div>
+</div>
+<div class="inp"><svg aria-hidden="true" height="22" width="22"><use href="#i-msg"></use></svg><span>Message</span><span style="margin-left:auto"><svg aria-hidden="true" height="22" width="22"><use href="#i-link"></use></svg></span></div>
+</div><div class="scrim"></div><div class="sheet"><div class="grab"></div>
+<div class="sh-top"><span class="tok" style="width:40px;height:40px;background:#F1D9A6;color:#121411;font-size:13px">M</span><div><div class="nm">Moon Cat · MOON</div><div class="ad">7xKp…pump · Solana</div></div><div class="px">$0.000410<small class="dn">−12.4% 1h</small></div></div>
+<div class="verdict stop"><svg aria-hidden="true" height="22" width="22"><use href="#i-alert"></use></svg><b>4 things to know</b><span>Peek doesn't say buy or sell. It says what's true.</span></div>
+<div class="lines"><div class="ln"><span class="ic r"><svg aria-hidden="true" height="17" width="17"><use href="#i-drop"></use></svg></span><div class="tx">Thin pool: <b>$9.4k</b>. Selling $200 drops the price 8%.<small>reserve_in_usd 9,412 · Raydium CPMM</small></div></div><div class="ln"><span class="ic r"><svg aria-hidden="true" height="17" width="17"><use href="#i-freeze"></use></svg></span><div class="tx">The issuer <b>can freeze</b> your tokens.<small>freeze_authority 9wFF…k3Qe</small></div></div><div class="ln"><span class="ic r"><svg aria-hidden="true" height="17" width="17"><use href="#i-mint"></use></svg></span><div class="tx">The issuer <b>can print more</b>.<small>mint_authority 9wFF…k3Qe</small></div></div><div class="ln"><span class="ic r"><svg aria-hidden="true" height="17" width="17"><use href="#i-people"></use></svg></span><div class="tx">10 wallets hold <b>61%</b>. One holds 22%.<small>holders.distribution_percentage.top_10 61.2</small></div></div><div class="ln"><span class="ic r"><svg aria-hidden="true" height="17" width="17"><use href="#i-sell"></use></svg></span><div class="tx">Sellers outnumber buyers <b>3 to 1</b> this hour.<small>transactions.h1 sells 126 · buys 41</small></div></div></div><div class="sh-meta"><span>Pool 3 h old · 1,284 holders · score 21/100</span><span>0.9 s</span></div><div style="margin-top:8px"><div class="attr">Data by CoinGecko API</div></div></div><div class="gn lt"></div></div></div></div></div></div></section>
+<section class="lp"><div class="lp-band"><h4>The address arrives in a chat. The facts live in four other apps.</h4>
+<p class="k">So most people skip the check and buy on the caller's word. That's where most memecoin losses start.</p>
+<div class="prob"><div class="bubble"><div class="who">alpha_caller</div>$MOON next 100x. CA<br/><span class="mono" style="font-size:12.5px;word-break:break-all">7xKpVktaS8Mrnxy3cSUydcMViYCkHjDS23pDZH9Rpump</span></div>
+<svg height="20" viewbox="0 0 40 20" width="40"><path d="M2 10h32M28 4l6 6-6 6" fill="none" stroke="#73776E" stroke-linecap="round" stroke-width="1.6"></path></svg>
+<div><div class="apps4"><div class="app4"><div class="t"><span>Block explorer</span><span>~34 s</span></div><div class="q">Can the issuer freeze or mint?</div><div class="bar"><span style="width:100%"></span></div></div><div class="app4"><div class="t"><span>DEX chart</span><span>~22 s</span></div><div class="q">How deep is the pool? How old?</div><div class="bar"><span style="width:65%"></span></div></div><div class="app4"><div class="t"><span>Holder tool</span><span>~28 s</span></div><div class="q">Who holds the supply?</div><div class="bar"><span style="width:82%"></span></div></div><div class="app4"><div class="t"><span>Trade feed</span><span>~16 s</span></div><div class="q">Are people selling right now?</div><div class="bar"><span style="width:47%"></span></div></div></div><div class="total"><span>Copy, switch, paste, read, four times</span><b>~1 min 40 s (sample, our timing)</b></div></div></div></div></section>
+<section class="lp" id="how"><div class="lp-band"><h4>Three ways in. All from the app you're already in.</h4>
+<p class="k">No new app to switch to, no paste box, no watchlist to set up.</p>
+<div class="ways">
+<div class="way"><div class="ill"><div class="bubble" style="position:absolute;left:16px;top:22px;right:16px"><div class="who">alpha_caller</div>CA <span class="mono sel" style="font-size:11px">7xKpVk…9Rpump</span></div>
+<div class="tmenu" style="left:30px;top:104px;font-size:12px"><span style="padding:9px 10px">Copy</span><span class="pk" style="padding:9px 10px"><svg aria-hidden="true" height="14" width="14"><use href="#mark"></use></svg>Peek</span></div></div><h5>Select it</h5><p>Long-press an address or a $ticker anywhere. Tap Peek in the text menu.</p><div class="tag">Telegram · X · Discord · WhatsApp</div></div>
+<div class="way"><div class="ill"><div style="position:absolute;left:16px;right:16px;top:18px;background:#fff;border:1px solid var(--rule);border-radius:10px;padding:8px 10px;font:12px var(--droid);color:#3C4043"><svg aria-hidden="true" height="11" width="11"><use href="#i-lock"></use></svg> dexscreener.com/solana/rmmk…</div>
+<div style="position:absolute;left:16px;right:16px;bottom:14px;display:flex;justify-content:space-around;font:11px var(--droid);text-align:center">
+<div><div style="width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;margin:0 auto 4px"><svg aria-hidden="true" height="24" width="24"><use href="#mark"></use></svg></div>Peek</div>
+<div><div style="width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;margin:0 auto 4px"><svg aria-hidden="true" height="18" width="18"><use href="#i-msg"></use></svg></div>Messages</div>
+<div><div style="width:40px;height:40px;border-radius:50%;background:#fff;border:1px solid var(--rule);display:flex;align-items:center;justify-content:center;margin:0 auto 4px"><svg aria-hidden="true" height="18" width="18"><use href="#i-copy"></use></svg></div>Copy</div></div></div><h5>Share it</h5><p>Looking at a chart or a pump.fun page? Share the link to Peek.</p><div class="tag">Chrome · DexScreener · pump.fun</div></div>
+<div class="way"><div class="ill" style="background:#1E1F22;border-color:#1E1F22"><div class="tiles" style="padding:22px 16px;gap:8px">
+<div class="tile on" style="height:52px;font-size:12px;border-radius:16px"><svg aria-hidden="true" height="16" width="16"><use href="#i-wifi"></use></svg><div>Internet<small style="font-size:10.5px">Home 5G</small></div></div>
+<div class="tile pk" style="height:52px;font-size:12px;border-radius:16px"><svg aria-hidden="true" height="18" width="18"><use href="#mark"></use></svg><div>Peek<small style="font-size:10.5px">Clipboard</small></div></div>
+<div class="tile" style="height:52px;font-size:12px;border-radius:16px"><svg aria-hidden="true" height="16" width="16"><use href="#i-bt"></use></svg><div>Bluetooth<small style="font-size:10.5px">Off</small></div></div>
+<div class="tile" style="height:52px;font-size:12px;border-radius:16px"><svg aria-hidden="true" height="16" width="16"><use href="#i-torch"></use></svg><div>Torch</div></div></div></div><h5>Copy it, tap the tile</h5><p>Copied an address? Pull down Quick Settings and tap Peek.</p><div class="tag">Works in any app, even games</div></div>
+</div></div></section>
+<section class="lp" id="data"><div class="lp-band lp-dark"><h4>Plain words on top. CoinGecko's data underneath.</h4>
+<p class="k">Every line on the sheet comes from one field of CoinGecko's onchain API, rewritten so anyone can read it in a second.</p>
+<div class="anat"><div style="display:flex;justify-content:center"><div style="zoom:.62"><div class="phone"><div class="scr"><div class="sb"><span>14:22</span><span class="cam"></span><span class="ic"><svg height="14" viewbox="0 0 16 14" width="16"><path d="M1 13h2.5V9H1zM5 13h2.5V6.5H5zM9 13h2.5V4H9zM13 13h2.5V1H13z" fill="#121411"></path></svg><svg height="14" viewbox="0 0 24 20" width="17"><path d="M12 18.5 1.5 6.5a15 15 0 0 1 21 0z" fill="#121411"></path></svg><svg height="13" viewbox="0 0 26 13" width="24"><rect fill="none" height="11.6" opacity=".55" rx="3" stroke="#121411" stroke-width="1.2" width="21.6" x=".7" y=".7"></rect><rect fill="#121411" height="8" rx="1.6" width="14.5" x="2.5" y="2.5"></rect><rect fill="#121411" height="4.6" opacity=".55" rx=".8" width="1.8" x="23.5" y="4.2"></rect></svg><span style="font-size:13px">71%</span></span></div><div class="tg">
+<div class="hd"><svg aria-hidden="true" height="22" width="22"><use href="#i-back"></use></svg><div class="av" style="background:#C2775A">A</div><div><div class="ttl">Alpha Callers</div><div class="sub2">18,412 members</div></div><span style="margin-left:auto;color:#7C8B95"><svg aria-hidden="true" height="22" width="22"><use href="#i-dots"></use></svg></span></div>
+<div class="msgs">
+<div class="m"><div class="w" style="color:#3E8E5E">degen_dina</div>anyone still in WEN? chart looks dead<div class="tm">14:16</div></div>
+<div class="m"><div class="w" style="color:#B5562E">alpha_caller</div>$MOON next 100x. Dev is based, LP burned, CTO incoming. Get in before CT wakes up<div class="tm">14:19</div></div>
+<div class="m"><div class="w" style="color:#B5562E">alpha_caller</div>CA <span class="addr">7xKpVktaS8Mrnxy3cSUydcMViYCkHjDS23pDZH9Rpump</span><div class="tm">14:19</div></div>
+<div class="m"><div class="w" style="color:#5263B8">sol_sam</div>aped 2 SOL lfg<div class="tm">14:20</div></div>
+<div class="m me">is LP actually burned? checking<div class="tm">14:21 ✓✓</div></div>
+</div>
+<div class="inp"><svg aria-hidden="true" height="22" width="22"><use href="#i-msg"></use></svg><span>Message</span><span style="margin-left:auto"><svg aria-hidden="true" height="22" width="22"><use href="#i-link"></use></svg></span></div>
+</div>
+<div class="scrim"></div><div class="sheet"><div class="grab"></div>
+<div class="sh-top"><span class="tok" style="width:40px;height:40px;background:#F1D9A6;color:#121411;font-size:13px">M</span><div><div class="nm">Moon Cat · MOON</div><div class="ad">7xKp…pump · Solana</div></div><div class="px">$0.000410<small class="dn">−12.4% 1h</small></div></div>
+<div class="verdict stop"><svg aria-hidden="true" height="22" width="22"><use href="#i-alert"></use></svg><b>4 things to know</b><span>Peek doesn't say buy or sell. It says what's true.</span></div>
+<div class="lines"><div class="ln"><span class="ic r"><svg aria-hidden="true" height="17" width="17"><use href="#i-drop"></use></svg></span><div class="tx">Thin pool: <b>$9.4k</b>. Selling $200 drops the price 8%.<small>reserve_in_usd 9,412 · Raydium CPMM</small></div></div><div class="ln"><span class="ic r"><svg aria-hidden="true" height="17" width="17"><use href="#i-freeze"></use></svg></span><div class="tx">The issuer <b>can freeze</b> your tokens.<small>freeze_authority 9wFF…k3Qe</small></div></div><div class="ln"><span class="ic r"><svg aria-hidden="true" height="17" width="17"><use href="#i-mint"></use></svg></span><div class="tx">The issuer <b>can print more</b>.<small>mint_authority 9wFF…k3Qe</small></div></div><div class="ln"><span class="ic r"><svg aria-hidden="true" height="17" width="17"><use href="#i-people"></use></svg></span><div class="tx">10 wallets hold <b>61%</b>. One holds 22%.<small>holders.distribution_percentage.top_10 61.2</small></div></div><div class="ln"><span class="ic r"><svg aria-hidden="true" height="17" width="17"><use href="#i-sell"></use></svg></span><div class="tx">Sellers outnumber buyers <b>3 to 1</b> this hour.<small>transactions.h1 sells 126 · buys 41</small></div></div></div><div class="sh-meta"><span>Pool 3 h old · 1,284 holders · score 21/100</span><span>0.9 s</span></div><div style="margin-top:8px"><div class="attr">Data by CoinGecko API</div></div></div><div class="gn lt"></div></div></div></div></div><div class="map"><div class="m"><span class="i"><svg aria-hidden="true" height="20" width="20"><use href="#i-drop"></use></svg></span><span class="pl">Thin pool: $9.4k. Selling $200 drops the price 8%.</span><span><code>pools[0].reserve_in_usd → price impact</code></span></div><div class="m"><span class="i"><svg aria-hidden="true" height="20" width="20"><use href="#i-freeze"></use></svg></span><span class="pl">The issuer can freeze your tokens.</span><span><code>info.freeze_authority ≠ null</code></span></div><div class="m"><span class="i"><svg aria-hidden="true" height="20" width="20"><use href="#i-mint"></use></svg></span><span class="pl">The issuer can print more.</span><span><code>info.mint_authority ≠ null</code></span></div><div class="m"><span class="i"><svg aria-hidden="true" height="20" width="20"><use href="#i-people"></use></svg></span><span class="pl">10 wallets hold 61%. One holds 22%.</span><span><code>holders.distribution_percentage + top_holders</code></span></div><div class="m"><span class="i"><svg aria-hidden="true" height="20" width="20"><use href="#i-sell"></use></svg></span><span class="pl">Sellers outnumber buyers 3 to 1 this hour.</span><span><code>pools[0].transactions.h1</code></span></div><div class="m"><span class="i"><svg aria-hidden="true" height="20" width="20"><use href="#i-clock"></use></svg></span><span class="pl">Pool 3 h old · score 21/100</span><span><code>pool_created_at · gt_score</code></span></div></div></div></div></section>
+<section class="lp" id="safety"><div class="lp-band"><h4>Same long-press, very different answers.</h4>
+<p class="k">Two tokens shilled in the same chat on the same afternoon (sample data).</p>
+<div class="proof"><div class="card" style="padding:16px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="tok" style="width:32px;height:32px;background:#F1D9A6;color:#121411;font-size:10px">M</span><b style="font-size:15px">MOON</b><span class="pill stop" style="margin-left:auto">4 things to know</span></div><div style="display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--rule);font-size:13.5px"><span style="color:var(--stop)"><svg aria-hidden="true" height="16" width="16"><use href="#i-alert"></use></svg></span>Thin pool, $9.4k</div><div style="display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--rule);font-size:13.5px"><span style="color:var(--stop)"><svg aria-hidden="true" height="16" width="16"><use href="#i-alert"></use></svg></span>Issuer can freeze</div><div style="display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--rule);font-size:13.5px"><span style="color:var(--stop)"><svg aria-hidden="true" height="16" width="16"><use href="#i-alert"></use></svg></span>Issuer can print more</div><div style="display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--rule);font-size:13.5px"><span style="color:var(--stop)"><svg aria-hidden="true" height="16" width="16"><use href="#i-alert"></use></svg></span>10 wallets hold 61%</div><div style="display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--rule);font-size:13.5px"><span style="color:var(--clear)"><svg aria-hidden="true" height="16" width="16"><use href="#i-check"></use></svg></span>No sell block found</div></div><div class="card" style="padding:16px"><div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><span class="tok" style="width:32px;height:32px;background:#CFE0F1;color:#121411;font-size:10px">K</span><b style="font-size:15px">KITE</b><span class="pill clear" style="margin-left:auto">Nothing unusual</span></div><div style="display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--rule);font-size:13.5px"><span style="color:var(--clear)"><svg aria-hidden="true" height="16" width="16"><use href="#i-check"></use></svg></span>Deep pool, $4.2M</div><div style="display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--rule);font-size:13.5px"><span style="color:var(--clear)"><svg aria-hidden="true" height="16" width="16"><use href="#i-check"></use></svg></span>No freeze key</div><div style="display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--rule);font-size:13.5px"><span style="color:var(--clear)"><svg aria-hidden="true" height="16" width="16"><use href="#i-check"></use></svg></span>Fixed supply</div><div style="display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--rule);font-size:13.5px"><span style="color:var(--clear)"><svg aria-hidden="true" height="16" width="16"><use href="#i-check"></use></svg></span>10 wallets hold 18%</div><div style="display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--rule);font-size:13.5px"><span style="color:var(--clear)"><svg aria-hidden="true" height="16" width="16"><use href="#i-check"></use></svg></span>Buys ≈ sells</div></div><div style="display:grid;gap:18px">
+<div class="stat"><b>1</b><span>long-press, no app switch</span></div>
+<div class="stat"><b>0.9 s</b><span>median check on a mid-range phone (sample, our test)</span></div>
+<div class="stat"><b>0</b><span>transactions Peek will ever ask you to sign</span></div></div></div>
+<div class="trust">
+<div><b><svg aria-hidden="true" height="18" width="18"><use href="#i-key"></use></svg>Our API key stays on our server</b>A Cloudflare Worker holds the CoinGecko key and caches each token for 60 s. The app never sees it.</div>
+<div><b><svg aria-hidden="true" height="18" width="18"><use href="#i-eye"></use></svg>Peek can't read your chats</b>It only sees the text you choose to send it. No accessibility service, no screen reading.</div>
+<div><b><svg aria-hidden="true" height="18" width="18"><use href="#i-code"></use></svg>Open source</b>Every line is on GitHub, MIT or Apache-2.0 licensed. Build the APK yourself and compare the hash.</div></div></div></section>
+<section class="lp" id="download"><div class="lp-band cta"><div style="display:flex;justify-content:center;margin-bottom:14px"><svg aria-hidden="true" height="54" width="54"><use href="#mark"></use></svg></div><h4>Peek before you buy.</h4>
+<p>Free, open source, read-only. For any Android 10+ phone, made for Seeker.</p>
+<div style="display:flex;gap:10px;justify-content:center"><a class="btn pri" href="https://github.com/lcbasu/peek/releases/latest"><svg aria-hidden="true" height="17" width="17"><use href="#i-download"></use></svg>Download the APK</a><a class="btn sec" href="https://github.com/lcbasu/peek"><svg aria-hidden="true" height="16" width="16"><use href="#i-code"></use></svg>View on GitHub</a></div>
+<p class="note" style="margin-top:14px">SHA-256 published with every signed release on GitHub</p></div>
+<div class="foot"><span style="display:flex;gap:8px;align-items:center"><svg aria-hidden="true" height="20" width="20"><use href="#mark"></use></svg>Peek</span><span>Data by CoinGecko API</span><span>Built on Solana Mobile Wallet Adapter</span><span class="sp"></span><span>Peek shows facts, not advice. It never trades or moves funds.</span></div></section>
+</main>
+</body>
+</html>

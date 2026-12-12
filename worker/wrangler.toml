@@ -1,0 +1,11 @@
+# Deploying is a later, approved step: `npx wrangler secret put CG_API_KEY && npx wrangler deploy`.
+name = "peek-worker"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[vars]
+# Analyst key: Pro API root and header (docs.coingecko.com/reference/authentication).
+CG_API_BASE = "https://pro-api.coingecko.com/api/v3"
+CG_KEY_HEADER = "x-cg-pro-api-key"
+# A keyed RPC can replace this with `npx wrangler secret put RPC_URL`.
+RPC_URL = "https://api.mainnet-beta.solana.com"

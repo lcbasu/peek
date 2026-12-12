@@ -1,0 +1,13 @@
+{
+  "name": "peek-worker",
+  "private": true,
+  "type": "module",
+  "description": "Holds Peek's CoinGecko key, allowlists the onchain endpoints the app uses, caches each answer for 60 s.",
+  "engines": {
+    "node": ">=23.6"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "deploy": "npx wrangler deploy"
+  }
+}
