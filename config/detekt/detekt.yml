@@ -1,0 +1,26 @@
+# Built on detekt's defaults (buildUponDefaultConfig = true); only deliberate
+# deviations live here, each with its reason.
+complexity:
+  LongParameterList:
+    # Composables take state plus one lambda per user action by design.
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    ignoreAnnotated: ['Composable']
+  TooManyFunctions:
+    ignoreAnnotatedFunctions: ['Composable', 'Preview']
+
+naming:
+  FunctionNaming:
+    # Composables are PascalCase by Compose convention.
+    ignoreAnnotated: ['Composable']
+
+style:
+  MagicNumber:
+    # Named constants are required everywhere else; tests use literal fixtures
+    # and Compose dimensions are read straight from the mocks.
+    excludes: ['**/test/**']
+    ignoreAnnotated: ['Composable', 'Preview']
+    ignorePropertyDeclaration: true
+    ignoreCompanionObjectPropertyDeclaration: true
+  UnusedPrivateFunction:
+    ignoreAnnotated: ['Preview']
