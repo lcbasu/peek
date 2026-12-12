@@ -1,14 +1,15 @@
 package io.github.lcbasu.peek.wallet
 
+import com.solanamobile.seekerconnect.SeekerConnectException.Code
+import com.solanamobile.seekerconnect.SeekerSignInResult
+import io.github.lcbasu.peek.core.Base58
 import io.github.lcbasu.peek.testing.Fixtures
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.concurrent.CancellationException
-import java.util.concurrent.ExecutionException
-import java.util.concurrent.TimeoutException
 import kotlin.random.Random
 
 class WalletTest {
@@ -93,33 +94,86 @@ class WalletTest {
     }
 
     @Test
-    fun `a dismissed wallet screen is a decline`() {
-        val result = MwaSignIn.classifyFailure(CancellationException("cancelled"))
-        assertEquals(SignInResult.Declined, result)
+    fun `a dismissed or refused wallet screen is a decline`() {
+        listOf(Code.AUTHORIZATION_DECLINED, Code.REQUEST_DECLINED, Code.CANCELLED).forEach { code ->
+            assertEquals(code.name, SignInResult.Declined, SeekerSignIn.classifyFailure(code))
+        }
     }
 
     @Test
-    fun `a wrapped cancel is still a decline`() {
-        val result = MwaSignIn.classifyFailure(ExecutionException(CancellationException("x")))
-        assertEquals(SignInResult.Declined, result)
+    fun `no wallet installed is its own state`() {
+        assertEquals(SignInResult.NoWallet, SeekerSignIn.classifyFailure(Code.NO_WALLET_FOUND))
     }
 
     @Test
-    fun `a timeout says what to do`() {
-        val result = MwaSignIn.classifyFailure(ExecutionException(TimeoutException()))
+    fun `a wallet that never connects says what to do`() {
+        val result = SeekerSignIn.classifyFailure(Code.ASSOCIATION_FAILED)
         assertTrue((result as SignInResult.Failed).message.contains("try again"))
     }
 
     @Test
-    fun `a wallet error shows plain copy, never the adapter's developer message`() {
+    fun `a wallet error shows plain copy, never the library's developer message`() {
         // Regression: the fake wallet's "internal error" surfaced "Failed establishing local
         // association with wallet" on the Welcome screen.
-        val result = MwaSignIn.classifyFailure(ExecutionException(IllegalStateException("internal error")))
-        val message = (result as SignInResult.Failed).message
-        assertTrue(message.contains("Try again"))
-        assertFalse(message.contains("association"))
-        assertFalse(message.contains("exception", ignoreCase = true))
+        listOf(Code.SESSION_CLOSED, Code.WALLET_ERROR).forEach { code ->
+            val message = (SeekerSignIn.classifyFailure(code) as SignInResult.Failed).message
+            assertTrue(message.contains("Try again"))
+            assertFalse(message.contains("association"))
+            assertFalse(message.contains("exception", ignoreCase = true))
+        }
     }
+
+    @Test
+    fun `the SIWS payload sets every field a wallet shows, for mainnet`() {
+        val payload = SeekerSignIn.payload(request)
+        assertEquals(SignInMessage.DOMAIN, payload.domain)
+        assertEquals(SignInMessage.URI, payload.uri)
+        assertEquals(SignInMessage.STATEMENT, payload.statement)
+        assertEquals("1", payload.version)
+        assertEquals("mainnet", payload.chainId)
+        assertEquals(request.nonce, payload.nonce)
+        assertEquals(request.issuedAt, payload.issuedAt)
+        assertNull("the wallet fills in the address", payload.address)
+        assertEquals("solana:mainnet", SeekerSignIn.CONFIG.chain)
+        assertEquals(SignInMessage.URI, SeekerSignIn.CONFIG.identity.uri)
+    }
+
+    @Test
+    fun `a signed SIWS message for this nonce signs the wallet in`() {
+        val result = SeekerSignIn.accept(signedIn(), "token", request, nowMillis = 42L)
+        assertEquals(SignInResult.Success(WalletSession(wallet, "token", 42L)), result)
+    }
+
+    @Test
+    fun `a key that is not 32 bytes is refused`() {
+        val result = SeekerSignIn.accept(signedIn(publicKey = ByteArray(31)), "token", request, nowMillis = 42L)
+        assertTrue((result as SignInResult.Failed).message.contains("account Peek can't read"))
+    }
+
+    @Test
+    fun `a reported address that is not the signing key is refused`() {
+        val result = SeekerSignIn.accept(signedIn(address = Fixtures.MOON.value), "token", request, nowMillis = 42L)
+        assertTrue(result is SignInResult.Failed)
+    }
+
+    @Test
+    fun `a signature over another nonce is refused`() {
+        val replayed = siws(SignInMessage.DOMAIN, wallet.value, nonce = "OldNonce12345678")
+        val result = SeekerSignIn.accept(signedIn(message = replayed), "token", request, nowMillis = 42L)
+        assertTrue((result as SignInResult.Failed).message.contains("different message"))
+    }
+
+    @Test
+    fun `a sign-in without an auth token is an error, not a session`() {
+        val result = SeekerSignIn.accept(signedIn(), authToken = null, request = request, nowMillis = 42L)
+        assertTrue(result is SignInResult.Failed)
+    }
+
+    private fun signedIn(
+        address: String = wallet.value,
+        publicKey: ByteArray = checkNotNull(Base58.decode(wallet.value)),
+        message: ByteArray = siws(SignInMessage.DOMAIN, wallet.value),
+    ) = SeekerSignInResult(address, publicKey, message, signature = ByteArray(SIGNATURE_BYTES))
 
     @Test
     fun `memory session store saves, clears and remembers onboarding`() {
@@ -130,5 +184,9 @@ class WalletTest {
         assertEquals(null, store.session.value)
         store.setOnboarded()
         assertTrue(store.onboarded.value)
+    }
+
+    private companion object {
+        const val SIGNATURE_BYTES = 64
     }
 }

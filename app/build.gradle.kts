@@ -68,7 +68,7 @@ val releaseSigningReady = listOf("storeFile", "storePassword", "keyAlias", "keyP
 
 android {
     namespace = "io.github.lcbasu.peek"
-    // 37: Mobile Wallet Adapter 2.2.1 and its AndroidX deps need it. targetSdk stays at 36.
+    // 37, as the Solana Mobile template sets it (its AndroidX lines need it). targetSdk stays at 36.
     compileSdk = 37
 
     defaultConfig {
@@ -174,7 +174,7 @@ dependencies {
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.okhttp)
-    implementation(libs.mwa.clientlib.ktx)
+    implementation(libs.seeker.connect)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

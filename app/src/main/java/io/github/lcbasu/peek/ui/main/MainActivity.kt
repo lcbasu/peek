@@ -9,7 +9,6 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
-import com.solana.mobilewalletadapter.clientlib.ActivityResultSender
 import io.github.lcbasu.peek.R
 import io.github.lcbasu.peek.app.ViewModelFactory
 import io.github.lcbasu.peek.app.graph
@@ -17,7 +16,7 @@ import io.github.lcbasu.peek.core.CheckSource
 import io.github.lcbasu.peek.tile.PeekTileService
 import io.github.lcbasu.peek.ui.sheet.SheetActivity
 import io.github.lcbasu.peek.ui.theme.PeekTheme
-import io.github.lcbasu.peek.wallet.MwaSignIn
+import io.github.lcbasu.peek.wallet.SeekerSignIn
 
 /** Peek's own screens: onboarding, then Home, Check, History and Settings. */
 class MainActivity : ComponentActivity() {
@@ -35,16 +34,12 @@ class MainActivity : ComponentActivity() {
         factoryProducer = { ViewModelFactory { HistoryViewModel(graph.history, graph.clock, graph.zone) } },
     )
 
-    /** Must exist before the activity starts: MWA launches the wallet through it. */
-    private lateinit var walletSender: ActivityResultSender
-
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        walletSender = ActivityResultSender(this)
         val actions =
             MainActions(
-                signIn = { app.signIn(MwaSignIn(walletSender, graph.clock)) },
+                signIn = { app.signIn(SeekerSignIn(this, graph.clock)) },
                 continueWithout = app::continueWithoutWallet,
                 dismissSignIn = app::dismissSignInMessage,
                 finishSetup = app::finishSetup,
