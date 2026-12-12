@@ -1,0 +1,31 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "context": {
+      "slot": 341234567,
+      "apiVersion": "2.3.1"
+    },
+    "value": {
+      "data": {
+        "parsed": {
+          "info": {
+            "decimals": 6,
+            "freezeAuthority": "H6Y6fMwwW1adjL4uG7zXQdgVUB5hDP5xf57q4T8zisTc",
+            "isInitialized": true,
+            "mintAuthority": "H6Y6fMwwW1adjL4uG7zXQdgVUB5hDP5xf57q4T8zisTc",
+            "supply": "1000000000000000"
+          },
+          "type": "mint"
+        },
+        "program": "spl-token",
+        "space": 82
+      },
+      "executable": false,
+      "lamports": 1461600,
+      "owner": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+      "rentEpoch": 18446744073709551615,
+      "space": 82
+    }
+  }
+}
