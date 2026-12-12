@@ -147,7 +147,7 @@ object RiskAssessor {
                     FactKind.FREEZE,
                     Severity.STOP,
                     "The issuer can freeze your tokens.",
-                    "freeze",
+                    "can freeze",
                     "freeze_authority yes",
                     "can freeze",
                 )
@@ -178,7 +178,7 @@ object RiskAssessor {
                     FactKind.MINT,
                     Severity.STOP,
                     "The issuer can print more.",
-                    "print more",
+                    "can print more",
                     "mint_authority yes",
                     "can print",
                 )
@@ -230,7 +230,12 @@ object RiskAssessor {
                 else -> Severity.CLEAR to "Buyers and sellers about even this hour."
             }
         val short = if (severity == Severity.LOOK) "heavy selling" else "steady trading"
-        val emphasis = if (severity == Severity.LOOK) text.substringBefore(" this hour") else null
+        val emphasis =
+            when {
+                severity != Severity.LOOK -> null
+                counts.buys == 0L -> "Only sellers"
+                else -> "${ratio(counts.sells, counts.buys)} to 1"
+            }
         return Fact(FactKind.FLOW, severity, text, emphasis, source, short)
     }
 

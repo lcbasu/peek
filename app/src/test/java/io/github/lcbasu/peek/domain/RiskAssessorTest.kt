@@ -28,6 +28,16 @@ class RiskAssessorTest {
     }
 
     @Test
+    fun `bold words match the mock sheet`() {
+        val emphasis = RiskAssessor.assess(SampleReports.moon).facts.associate { it.kind to it.emphasis }
+        assertEquals("$9.4k", emphasis[FactKind.LIQUIDITY])
+        assertEquals("can freeze", emphasis[FactKind.FREEZE])
+        assertEquals("can print more", emphasis[FactKind.MINT])
+        assertEquals("61%", emphasis[FactKind.HOLDERS])
+        assertEquals("3 to 1", emphasis[FactKind.FLOW])
+    }
+
+    @Test
     fun `facts carry their CoinGecko source`() {
         val assessment = RiskAssessor.assess(SampleReports.moon)
         assertEquals(
