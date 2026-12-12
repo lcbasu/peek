@@ -33,6 +33,16 @@ Peek doesn't say buy or sell. It says what's true, and shows the CoinGecko
 field behind every sentence. It is read-only: the only thing you ever sign is
 sign-in.
 
+## Demo
+
+<!-- Video link added at release: upload film/out/peek-demo-1080p.mp4 to the v1.0.0 GitHub Release (or YouTube) and point both links here at it. -->
+<a href="https://github.com/lcbasu/peek/releases/latest"><img alt="Peek demo video (1 min 32 s)" src="docs/demo-thumbnail.jpg" width="640"></a>
+
+A 92-second film: long-press an address in a chat, read the facts, tap Why,
+compare a healthy token, use the Quick Settings tile. **Video link added at
+release.** Tokens in it are samples from the test fixtures, not live prices.
+The film is code: [`film/`](film) rebuilds it from emulator captures.
+
 ## Install
 
 Download the APK from [Releases](https://github.com/lcbasu/peek/releases)
