@@ -23,6 +23,20 @@ class SheetCopyTest {
     }
 
     @Test
+    fun `why card splits the top 10 into pools and people, and names the largest owner`() {
+        val wsol = SampleReports.wsolHolders
+        assertEquals("Of the top 10: pools and exchanges 31%, people 29%", SheetCopy.topTenSplit(wsol))
+        assertEquals("Largest owner: AVzP…QK49 8.9%", SheetCopy.largest(wsol))
+    }
+
+    @Test
+    fun `why card without labelled pools keeps the plain largest line`() {
+        val moon = SampleReports.moon.holders!!
+        assertNull(SheetCopy.topTenSplit(moon))
+        assertEquals("Largest: dUqY…hwEU 22.0%", SheetCopy.largest(moon))
+    }
+
+    @Test
     fun `price change prefers the hour, falls back to the day`() {
         assertEquals("−12.4% 1h" to true, SheetCopy.change(SampleReports.moon.pool))
         val dayOnly = SampleReports.moon.pool!!.copy(priceChangeH1 = null, priceChangeH24 = 2.1)

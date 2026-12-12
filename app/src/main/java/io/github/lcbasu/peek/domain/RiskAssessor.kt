@@ -80,6 +80,9 @@ object RiskAssessor {
     /** Top 10 wallets holding at least this share: they can move the price at will. */
     const val CAPTURED_TOP10_PERCENT = 80.0
 
+    /** Pools and exchanges below this share of the top 10 round to 0% and go unmentioned. */
+    const val MIN_POOLED_SHOWN_PERCENT = 0.5
+
     /** Sellers more than this many times buyers in the last hour: heavy selling. */
     const val SELL_PRESSURE_RATIO = 2.0
 
@@ -195,22 +198,40 @@ object RiskAssessor {
                 )
         }
 
-    private fun holders(summary: HolderSummary): Fact? {
+    /**
+     * Concentration is judged on what people hold: pools, exchanges and vaults in the top 10 are
+     * left out, or the deepest, safest tokens (wrapped SOL's main pool holds 30%) would raise alarms.
+     */
+    fun holders(summary: HolderSummary): Fact? {
         val top10 = summary.top10Percent ?: return null
+        val people = summary.peoplePercent ?: return null
+        val pooled = summary.pooledPercent
         val share = Format.wholePercent(top10)
-        val source = "holders.distribution_percentage.top_10 $top10"
-        val short = "top 10 hold $share"
-        val largest = summary.largest?.let { " One holds ${Format.wholePercent(it.percent)}." }.orEmpty()
-        return when {
-            top10 >= CAPTURED_TOP10_PERCENT ->
-                Fact(FactKind.HOLDERS, Severity.STOP, "10 wallets hold $share.$largest", share, source, short)
-            top10 >= CONCENTRATED_TOP10_PERCENT ->
-                Fact(FactKind.HOLDERS, Severity.LOOK, "10 wallets hold $share.$largest", share, source, short)
-            else -> {
-                val across = summary.count?.let { ", across ${Format.count(it)} holders" }.orEmpty()
-                Fact(FactKind.HOLDERS, Severity.CLEAR, "10 wallets hold $share$across.", null, source, "spread out")
+        val showsPools = pooled >= MIN_POOLED_SHOWN_PERCENT
+        val peopleShare = Format.wholePercentLeft(top10, pooled)
+        val split =
+            if (showsPools) {
+                ", but ${Format.wholePercent(pooled)} of that is pools and exchanges; people hold $peopleShare"
+            } else {
+                ""
             }
+        val pooledSource = if (pooled > 0.0) " · top_holders pools ${Format.raw(pooled)}" else ""
+        val source = "holders.distribution_percentage.top_10 ${Format.raw(top10)}$pooledSource"
+        val severity =
+            when {
+                people >= CAPTURED_TOP10_PERCENT -> Severity.STOP
+                people >= CONCENTRATED_TOP10_PERCENT -> Severity.LOOK
+                else -> Severity.CLEAR
+            }
+        if (severity == Severity.CLEAR) {
+            val across = summary.count?.let { ", across ${Format.count(it)} holders" }.orEmpty()
+            val tail = if (showsPools) split else across
+            return Fact(FactKind.HOLDERS, severity, "10 wallets hold $share$tail.", null, source, "spread out")
         }
+        val largest = summary.largest?.let { " One holds ${Format.wholePercent(it.percent)}." }.orEmpty()
+        val emphasis = if (showsPools) "people hold $peopleShare" else share
+        val short = if (showsPools) "people hold $peopleShare" else "top 10 hold $share"
+        return Fact(FactKind.HOLDERS, severity, "10 wallets hold $share$split.$largest", emphasis, source, short)
     }
 
     fun flow(counts: TradeCounts): Fact {

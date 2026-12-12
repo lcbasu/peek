@@ -1,9 +1,13 @@
 package io.github.lcbasu.peek.domain
 
+import io.github.lcbasu.peek.data.coingecko.HolderDto
 import io.github.lcbasu.peek.data.coingecko.OhlcvResponse
 import io.github.lcbasu.peek.data.coingecko.PoolListResponse
 import io.github.lcbasu.peek.data.coingecko.PoolResponse
 import io.github.lcbasu.peek.data.coingecko.TokenInfoResponse
+import io.github.lcbasu.peek.data.coingecko.TopHoldersAttributes
+import io.github.lcbasu.peek.data.coingecko.TopHoldersData
+import io.github.lcbasu.peek.data.coingecko.TopHoldersResponse
 import io.github.lcbasu.peek.testing.Fixtures
 import io.github.lcbasu.peek.testing.SampleReports
 import kotlinx.serialization.json.JsonPrimitive
@@ -81,6 +85,52 @@ class ReportMapperTest {
         assertEquals(Authority.ACTIVE, ReportMapper.authority(info.freezeAuthority))
         val identity = ReportMapper.identity(Fixtures.FROG, info, emptyList())
         assertEquals("FROG", identity.name)
+    }
+
+    @Test
+    fun `pool, exchange and program labels are pooled, owner labels are not`() {
+        listOf("LP", "lp", "Raydium AMM", "Orca Whirlpool", "Binance 2", "Program vault", "Meteora DLMM pool")
+            .forEach { assertTrue(it, ReportMapper.pooled(it)) }
+        listOf(null, "", "Wallet 3", "\"PoorGoat_\" on Fomo", "Help", "Alpha")
+            .forEach { assertFalse(it.toString(), ReportMapper.pooled(it)) }
+    }
+
+    @Test
+    fun `wrapped SOL top holders keep rank order and mark both LPs`() {
+        val holders = SampleReports.wsolHolders
+        assertEquals(10, holders.top.size)
+        assertEquals("5Q544fKrFoe6tsEbD7S8EmxGTJYAKtTVhAW5Q5pge4j1", holders.top.first().address)
+        assertEquals(listOf(0, 9), holders.top.indices.filter { holders.top[it].pooled })
+        assertEquals(31.4797, holders.pooledPercent, 1e-9)
+        assertEquals(59.5415 - 31.4797, holders.peoplePercent!!, 1e-9)
+        assertEquals("AVzP2GeRmqGphJsMxWoqjpUifPpCret7LqWhD8NWQK49", holders.largest!!.address)
+    }
+
+    @Test
+    fun `only ranks 1 to 10 count, in rank order, whatever order they arrive in`() {
+        fun holder(rank: Int) =
+            HolderDto(
+                rank,
+                "addr$rank",
+                if (rank ==
+                    11
+                ) {
+                    "LP"
+                } else {
+                    null
+                },
+                percentage = JsonPrimitive("1.0"),
+            )
+        val response = TopHoldersResponse(TopHoldersData(TopHoldersAttributes((11 downTo 1).map { holder(it) })))
+        val holders = ReportMapper.holders(null, response)!!
+        assertEquals((1..10).map { "addr$it" }, holders.top.map { it.address })
+        assertEquals(0.0, holders.pooledPercent, 0.0)
+    }
+
+    @Test
+    fun `pools larger than the top 10 band never leave a negative people share`() {
+        val holders = SampleReports.wsolHolders.copy(top10Percent = 20.0)
+        assertEquals(0.0, holders.peoplePercent!!, 0.0)
     }
 
     @Test

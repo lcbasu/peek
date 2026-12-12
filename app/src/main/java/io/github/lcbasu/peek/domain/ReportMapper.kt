@@ -47,21 +47,39 @@ object ReportMapper {
         top: TopHoldersResponse?,
     ): HolderSummary? {
         val bands = dto?.distributionPercentage.orEmpty().mapNotNull { (key, value) -> band(key, value) }
-        val largest =
+        val ranked =
             top
                 ?.data
                 ?.attributes
                 ?.holders
-                ?.minByOrNull { it.rank }
-                ?.let { holder -> holder.percentage.decimal()?.let { TopHolder(holder.address, it, holder.label) } }
-        if (dto == null && largest == null) return null
+                .orEmpty()
+                .filter { it.rank in 1..TOP_RANKS }
+                .sortedBy { it.rank }
+                .mapNotNull { holder ->
+                    holder.percentage.decimal()?.let {
+                        TopHolder(holder.address, it, holder.label, pooled(holder.label))
+                    }
+                }
+        if (dto == null && ranked.isEmpty()) return null
         return HolderSummary(
             count = dto?.count,
             top10Percent = bands.firstOrNull { it.label == TOP_10 }?.percent,
             bands = bands.sortedBy { bandOrder(it.label) },
-            largest = largest,
+            top = ranked,
         )
     }
+
+    /**
+     * True when a top_holders label names a pool, exchange or program account rather than an owner.
+     * CoinGecko labels liquidity pools "LP"; other labels, such as "Wallet 3" or a social handle, are owners.
+     * Matched on whole words, case-insensitively, so "LP" matches but "Help" does not.
+     */
+    fun pooled(label: String?): Boolean =
+        label
+            ?.lowercase()
+            ?.split(LABEL_WORD_BREAK)
+            ?.any { it in POOL_LABEL_WORDS }
+            ?: false
 
     /** "top_10" → "Top 10", "11_20" → "11–20", "rest" → "Rest". Unknown shapes are kept, readable. */
     private fun band(
@@ -189,6 +207,17 @@ object ReportMapper {
     /** ISO-8601 instant to epoch millis; null when absent or unparseable. */
     fun parseTime(iso: String?): Long? = iso?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() }
 
+    /** top_holders ranks that make up the "Top 10" band. */
+    private const val TOP_RANKS = 10
+    private val LABEL_WORD_BREAK = Regex("[^a-z0-9]+")
+
+    /** Label words that mark custody by a pool, AMM, exchange or program, never one person. */
+    private val POOL_LABEL_WORDS =
+        setOf(
+            "lp", "pool", "pools", "amm", "liquidity", "vault", "program", "exchange", "cex", "dex",
+            "raydium", "orca", "whirlpool", "meteora", "pumpswap", "phoenix", "openbook", "lifinity",
+            "binance", "coinbase", "kraken", "okx", "bybit", "bitget", "kucoin", "mexc", "htx", "upbit",
+        )
     private const val TOP_10 = "Top 10"
     private const val REST = "Rest"
     private const val OHLCV_FIELDS = 6

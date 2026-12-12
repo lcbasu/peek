@@ -2,7 +2,9 @@ package io.github.lcbasu.peek.ui.sheet
 
 import io.github.lcbasu.peek.check.NotATokenReason
 import io.github.lcbasu.peek.domain.Format
+import io.github.lcbasu.peek.domain.HolderSummary
 import io.github.lcbasu.peek.domain.PoolSnapshot
+import io.github.lcbasu.peek.domain.RiskAssessor
 import io.github.lcbasu.peek.domain.TokenReport
 import io.github.lcbasu.peek.net.ApiError
 import kotlin.math.roundToInt
@@ -19,6 +21,24 @@ object SheetCopy {
             report.holders?.count?.let { "${Format.count(it)} holders" },
             report.gtScore?.let { "score ${it.roundToInt()}/100" },
         ).joinToString(" · ")
+
+    /** Why card, mock 17: "Of the top 10: pools and exchanges 31%, people 29%"; null when no pool is labelled. */
+    fun topTenSplit(holders: HolderSummary): String? {
+        val top10 = holders.top10Percent ?: return null
+        val pooled = holders.pooledPercent
+        if (pooled < RiskAssessor.MIN_POOLED_SHOWN_PERCENT) return null
+        return "Of the top 10: pools and exchanges ${Format.wholePercent(pooled)}, " +
+            "people ${Format.wholePercentLeft(top10, pooled)}"
+    }
+
+    /** "Largest: dUqY…hwEU 22.0%", "Largest owner: …" once pools are left out, with CoinGecko's label if any. */
+    fun largest(holders: HolderSummary): String? {
+        val top = holders.largest ?: return null
+        val short = "${top.address.take(SHORT_SIDE)}…${top.address.takeLast(SHORT_SIDE)}"
+        val label = top.label?.let { " · $it" }.orEmpty()
+        val title = if (holders.top.any { it.pooled }) "Largest owner" else "Largest"
+        return "$title: $short ${Format.onePlacePercent(top.percent)}$label"
+    }
 
     /** "−12.4% 1h" when the hour is known, else "+2.1% 24h"; null when CoinGecko gave neither. */
     fun change(pool: PoolSnapshot?): Pair<String, Boolean>? {
@@ -87,4 +107,6 @@ object SheetCopy {
                 "That isn't a token Peek can find." to
                     "It's not a token mint, and CoinGecko knows no pool at this address."
         }
+
+    private const val SHORT_SIDE = 4
 }

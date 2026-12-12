@@ -55,14 +55,26 @@ data class TopHolder(
     val address: String,
     val percent: Double,
     val label: String?,
+    /** CoinGecko's label marks it as a pool, exchange or program vault: tokens it holds are not one owner's. */
+    val pooled: Boolean,
 )
 
 data class HolderSummary(
     val count: Long?,
     val top10Percent: Double?,
     val bands: List<HolderBand>,
-    val largest: TopHolder?,
-)
+    /** Ranks 1–10 from top_holders, in rank order; empty when that call failed. */
+    val top: List<TopHolder>,
+) {
+    /** The part of the top 10 held by pools, exchanges and program vaults. */
+    val pooledPercent: Double get() = top.filter { it.pooled }.sumOf { it.percent }
+
+    /** The part of the top 10 held by people: what concentration is judged on. Never below zero. */
+    val peoplePercent: Double? get() = top10Percent?.let { (it - pooledPercent).coerceAtLeast(0.0) }
+
+    /** The largest holder that is not a pool, exchange or vault. */
+    val largest: TopHolder? get() = top.firstOrNull { !it.pooled }
+}
 
 /** Everything one check learned about a token, before any judgement. */
 data class TokenReport(

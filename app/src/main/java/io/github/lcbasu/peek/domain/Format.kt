@@ -67,6 +67,19 @@ object Format {
     /** "61%" from 61.2: holder shares read best whole. */
     fun wholePercent(percent: Double): String = "${percent.roundToLong()}%"
 
+    /**
+     * "29%": what is left of [total] once [part] is taken out, from the rounded shares so the
+     * figures on screen add up (60% less 31% reads 29%, not the exact 28.06%). Never below 0%.
+     */
+    fun wholePercentLeft(
+        total: Double,
+        part: Double,
+    ): String = "${(total.roundToLong() - part.roundToLong()).coerceAtLeast(0)}%"
+
+    /** "31.4797" from 31.479700000000003: an API figure for a source line, at most four decimals. */
+    fun raw(value: Double): String =
+        BigDecimal.valueOf(value).setScale(RAW_DECIMALS, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+
     /** "22.0%": one decimal, for a single holder. */
     fun onePlacePercent(percent: Double): String = String.format(Locale.US, "%.1f", percent) + "%"
 
@@ -122,6 +135,7 @@ object Format {
 
     /** Shown as "0.1%" once it rounds there. */
     private const val MIN_SHOWN = 0.05
+    private const val RAW_DECIMALS = 4
     private const val MILLIS_PER_SECOND = 1_000L
     private const val MILLIS_PER_MINUTE = 60_000L
     private const val SECONDS_PER_MINUTE = 60L

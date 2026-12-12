@@ -134,15 +134,11 @@ private fun WhyCards(
                         LegendItem(BAND_COLORS[i % BAND_COLORS.size], label)
                     }
                 }
-                holders.largest?.let { top ->
-                    val short = "${top.address.take(SHORT_SIDE)}…${top.address.takeLast(SHORT_SIDE)}"
-                    val label = top.label?.let { " · $it" }.orEmpty()
-                    Text(
-                        "Largest: $short ${Format.onePlacePercent(top.percent)}$label",
-                        style = peekType.small,
-                        color = PeekColors.Ink2,
-                        modifier = Modifier.padding(top = 8.dp),
-                    )
+                val notes = listOfNotNull(SheetCopy.topTenSplit(holders), SheetCopy.largest(holders))
+                if (notes.isNotEmpty()) {
+                    Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        notes.forEach { Text(it, style = peekType.small, color = PeekColors.Ink2) }
+                    }
                 }
             }
         }
@@ -155,8 +151,6 @@ private fun WhyCards(
         }
     }
 }
-
-private const val SHORT_SIDE = 4
 
 private fun impactDescription(reserveUsd: Double): String {
     val sell = PoolMath.referenceSellUsd(reserveUsd)

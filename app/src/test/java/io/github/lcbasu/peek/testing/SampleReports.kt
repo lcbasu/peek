@@ -5,6 +5,7 @@ import io.github.lcbasu.peek.data.coingecko.PoolListResponse
 import io.github.lcbasu.peek.data.coingecko.TokenInfoResponse
 import io.github.lcbasu.peek.data.coingecko.TopHoldersResponse
 import io.github.lcbasu.peek.data.coingecko.TradesResponse
+import io.github.lcbasu.peek.domain.HolderSummary
 import io.github.lcbasu.peek.domain.ReportMapper
 import io.github.lcbasu.peek.domain.TokenReport
 
@@ -33,6 +34,24 @@ object SampleReports {
             trades = ReportMapper.trades(trades?.let { Fixtures.coinGecko<TradesResponse>(it) }),
         )
     }
+
+    /** A holder summary from a real token_info and top_holders pair, as the checker maps it. */
+    fun holders(
+        info: String,
+        top: String,
+    ): HolderSummary =
+        requireNotNull(
+            ReportMapper.holders(
+                Fixtures.coinGecko<TokenInfoResponse>(info).data.attributes.holders,
+                Fixtures.coinGecko<TopHoldersResponse>(top),
+            ),
+        )
+
+    /** Wrapped SOL on 12 Dec 2026: its main pool ("LP") is the largest holder at 30%. */
+    val wsolHolders: HolderSummary get() = holders("token_info_wsol.json", "top_holders_wsol.json")
+
+    /** PUMP on 12 Dec 2026: no labelled pools, one unlabelled wallet holds 28%. */
+    val pumpHolders: HolderSummary get() = holders("token_info_pump.json", "top_holders_pump.json")
 
     val moon: TokenReport
         get() =
