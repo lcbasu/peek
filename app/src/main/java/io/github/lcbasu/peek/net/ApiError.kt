@@ -106,4 +106,9 @@ sealed interface ApiError {
 /** Carries an [ApiError] through coroutine code; caught at the repository boundary. */
 class ApiException(
     val error: ApiError,
-) : Exception(error.toString())
+    cause: Throwable? = null,
+) : Exception(error.toString(), cause) {
+    private companion object {
+        private const val serialVersionUID = 1L
+    }
+}

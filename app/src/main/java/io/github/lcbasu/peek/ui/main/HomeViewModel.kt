@@ -175,8 +175,10 @@ class HomeViewModel(
         /** Rated rows; each costs one check, so the list stops here. */
         const val MAX_ROWS = 12
 
-        val SOL: SolanaAddress = SolanaAddress.parseOrNull("So11111111111111111111111111111111111111112")!!
-        val SKR: SolanaAddress = SolanaAddress.parseOrNull("SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3")!!
+        private const val WRAPPED_SOL_MINT = "So11111111111111111111111111111111111111112"
+        private const val SKR_MINT = "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3"
+        val SOL: SolanaAddress = requireNotNull(SolanaAddress.parseOrNull(WRAPPED_SOL_MINT))
+        val SKR: SolanaAddress = requireNotNull(SolanaAddress.parseOrNull(SKR_MINT))
         private val KNOWN_CLEAR_LABELS = mapOf(SKR.value to "Seeker token")
     }
 }

@@ -70,9 +70,9 @@ class CoinGeckoClient(
         return try {
             json.decodeFromString<T>(body)
         } catch (e: SerializationException) {
-            throw ApiException(ApiError.Malformed(e.message ?: "unexpected JSON"))
+            throw ApiException(ApiError.Malformed(e.message ?: "unexpected JSON"), e)
         } catch (e: IllegalArgumentException) {
-            throw ApiException(ApiError.Malformed(e.message ?: "unexpected JSON"))
+            throw ApiException(ApiError.Malformed(e.message ?: "unexpected JSON"), e)
         }
     }
 

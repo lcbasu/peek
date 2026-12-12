@@ -31,16 +31,6 @@ import io.github.lcbasu.peek.ui.theme.PeekColors
 import io.github.lcbasu.peek.ui.theme.PeekIcons
 import io.github.lcbasu.peek.ui.theme.peekType
 
-enum class Tab(
-    val label: String,
-    val icon: ImageVector,
-) {
-    HOME("Home", PeekIcons.Home),
-    CHECK("Check", PeekIcons.Search),
-    HISTORY("History", PeekIcons.History),
-    SETTINGS("Settings", PeekIcons.Gear),
-}
-
 @Composable
 fun MainScreen(
     app: AppViewModel,
@@ -115,4 +105,15 @@ private fun TabItem(
         Icon(tab.icon, contentDescription = null, tint = color, modifier = Modifier.size(22.dp))
         Text(tab.label, style = peekType.tiny, color = color)
     }
+}
+
+/** Bottom bar destinations. */
+enum class Tab(
+    val label: String,
+    val icon: ImageVector,
+) {
+    HOME("Home", PeekIcons.Home),
+    CHECK("Check", PeekIcons.Search),
+    HISTORY("History", PeekIcons.History),
+    SETTINGS("Settings", PeekIcons.Gear),
 }

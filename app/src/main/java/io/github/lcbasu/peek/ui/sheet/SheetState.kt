@@ -94,3 +94,14 @@ sealed interface SheetScreen {
         val message: String,
     ) : SheetScreen
 }
+
+/** What the sheet's buttons do; the activity wires these to the view model and the system. */
+data class SheetActions(
+    val close: () -> Unit,
+    val retry: () -> Unit,
+    val why: () -> Unit,
+    val position: () -> Unit,
+    val back: () -> Unit,
+    val pick: (TickerOption) -> Unit,
+    val copy: (String) -> Unit,
+)

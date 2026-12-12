@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.lcbasu.peek.check.CheckStep
-import io.github.lcbasu.peek.check.TickerOption
 import io.github.lcbasu.peek.core.SolanaAddress
 import io.github.lcbasu.peek.domain.Fact
 import io.github.lcbasu.peek.domain.FactKind
@@ -51,17 +50,6 @@ import io.github.lcbasu.peek.ui.theme.PeekColors
 import io.github.lcbasu.peek.ui.theme.PeekIcons
 import io.github.lcbasu.peek.ui.theme.colors
 import io.github.lcbasu.peek.ui.theme.peekType
-
-/** What the sheet's buttons do; the activity wires these to the view model and the system. */
-data class SheetActions(
-    val close: () -> Unit,
-    val retry: () -> Unit,
-    val why: () -> Unit,
-    val position: () -> Unit,
-    val back: () -> Unit,
-    val pick: (TickerOption) -> Unit,
-    val copy: (String) -> Unit,
-)
 
 /** Routes a [SheetScreen] to its composable. */
 @Composable

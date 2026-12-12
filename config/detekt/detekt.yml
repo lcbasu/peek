@@ -6,8 +6,19 @@ complexity:
     ignoreAnnotated: ['Composable']
   LongMethod:
     ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    # A screen router is one `when` over every screen; splitting it hides the mapping.
+    ignoreAnnotated: ['Composable']
+  NestedBlockDepth:
+    # Compose layout nests lambdas (Column { Card { Row { … } } }) by nature.
+    ignoreAnnotated: ['Composable']
   TooManyFunctions:
+    # One owner per concern (Format, ReportMapper): count only the public surface.
+    ignorePrivate: true
     ignoreAnnotatedFunctions: ['Composable', 'Preview']
+    thresholdInFiles: 16
+    thresholdInClasses: 16
+    thresholdInObjects: 16
 
 naming:
   FunctionNaming:
@@ -22,5 +33,12 @@ style:
     ignoreAnnotated: ['Composable', 'Preview']
     ignorePropertyDeclaration: true
     ignoreCompanionObjectPropertyDeclaration: true
+  ReturnCount:
+    # Early `?: return` guard clauses are idiomatic Kotlin and keep the happy path flat.
+    excludeGuardClauses: true
+    max: 3
+  ThrowsCount:
+    excludeGuardClauses: true
+    max: 3
   UnusedPrivateFunction:
     ignoreAnnotated: ['Preview']
