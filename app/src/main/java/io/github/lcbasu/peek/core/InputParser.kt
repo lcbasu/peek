@@ -32,7 +32,9 @@ object InputParser {
         Regex("""(?<![A-Za-z0-9$])\$([A-Za-z][A-Za-z0-9]{0,${MAX_TICKER_LENGTH - 1}})(?![A-Za-z0-9])""")
     private val LONE_TICKER = Regex("""^\$?([A-Za-z][A-Za-z0-9]{1,${MAX_TICKER_LENGTH - 1}})$""")
     private val EVM_ADDRESS = Regex("""\b0x[0-9a-fA-F]{40}\b""")
-    private val CASE_FOLDED = Regex("""^[1-9a-km-z]{32,44}$""")
+
+    // Lower-casing base58 turns L into l, which base58 itself lacks: a folded address may use all of a-z.
+    private val CASE_FOLDED = Regex("""^[1-9a-z]{32,44}$""")
 
     fun parse(raw: String?): ParsedInput {
         val text = raw.orEmpty().take(MAX_INPUT_CHARS).trim()

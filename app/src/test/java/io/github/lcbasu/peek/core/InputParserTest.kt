@@ -79,6 +79,13 @@ class InputParserTest {
     }
 
     @Test
+    fun `lower-cased dexscreener pair whose address had an L is still found`() {
+        // 7FW6F9MUmWnocAbMApHMTYNcFRTovwRFMFLuKxesuJCp lower-cased: the L becomes l, not in base58.
+        val folded = "7fw6f9mumwnocabmaphmtyncfrtovwrfmflukxesujcp"
+        assertEquals(CheckTarget.CaseFoldedAddress(folded), found("FROG chart https://dexscreener.com/solana/$folded"))
+    }
+
+    @Test
     fun `mixed-case dexscreener pair is used as a pool`() {
         val target = found("https://dexscreener.com/solana/$usdc")
         assertEquals(CheckTarget.Address(SolanaAddress.parseOrNull(usdc)!!, AddressHint.POOL), target)
