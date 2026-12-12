@@ -28,3 +28,6 @@ worker/.dev.vars
 CLAUDE.md
 AGENTS.md
 .claude/
+
+# Local emulator screenshots (adb exec-out screencap)
+shots/

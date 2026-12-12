@@ -127,6 +127,21 @@ directly with your own key: set `coingecko.demoKey` (or `coingecko.proKey`) in
 `local.properties`. Release builds never embed a key and refuse to build
 without `peek.workerUrl`.
 
+### Without any key: fixture mode on an emulator
+
+```sh
+cd worker && npm run dev:fixtures      # the real Worker code on :8787, upstream answered from fixtures
+# local.properties: peek.workerUrl=http://10.0.2.2:8787   (debug builds allow plain HTTP to it)
+./gradlew installDebug
+```
+
+Open `http://10.0.2.2:8787/__fixtures/chat` in the emulator's browser for a chat
+full of addresses to long-press, or `/__fixtures` for the list. Each sample hits
+one state: MOON is risky, KITE (and the app's SKR sample) safe, `$MOON` a ticker
+pick list, the DexScreener link FROG, `6oBo…Ajo5` a wallet, `5kL3…9Knq` too new,
+`5qSL…fs2K` rate-limited. `curl -XPOST localhost:8787/__fixtures/rate-limit?on=1`
+rate-limits everything (`on=0` to stop); recorded times shift to "now".
+
 ## Development
 
 ```sh
