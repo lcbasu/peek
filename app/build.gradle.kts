@@ -68,7 +68,8 @@ val releaseSigningReady = listOf("storeFile", "storePassword", "keyAlias", "keyP
 
 android {
     namespace = "io.github.lcbasu.peek"
-    compileSdk = 36
+    // 37: Mobile Wallet Adapter 2.2.1 and its AndroidX deps need it. targetSdk stays at 36.
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "io.github.lcbasu.peek"

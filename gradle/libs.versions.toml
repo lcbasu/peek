@@ -1,15 +1,15 @@
 # Every version pinned; bump on purpose, together with the line that needs it.
-# AndroidX lines match compileSdk 36 (newer AARs need compileSdk 37).
+# compileSdk 37 (MWA 2.2.1 requires it); AndroidX lines are pinned stable releases.
 [versions]
 agp = "9.4.1"
 kotlin = "2.4.21"
 composeBom = "2026.06.01"
 activityCompose = "1.13.0"
-coreKtx = "1.18.0"
+coreKtx = "1.19.1"
 lifecycle = "2.10.0"
 serialization = "1.11.0"
 coroutines = "1.11.0"
-# okhttp-android 5.5.0 needs compileSdk 37; 5.4.0 is the newest at 36.
+# OkHttp 5.4.0: pinned.
 okhttp = "5.4.0"
 # Solana Mobile Wallet Adapter, Kotlin client: sign-in only, never transactions.
 mwaClientlib = "2.2.1"
