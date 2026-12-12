@@ -10,8 +10,13 @@ indent_size = 4
 
 [*.{kt,kts}]
 max_line_length = 120
-# Android Studio style: the Android community default, with our 120-column limit.
+# Android Studio style: the Android community default, with our 120-column limit,
+# plus multiline signatures and trailing commas so diffs stay one line per change.
 ktlint_code_style = android_studio
+ktlint_function_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than = 2
+ktlint_class_signature_rule_force_multiline_when_parameter_count_greater_or_equal_than = 1
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true
 # Composables are PascalCase by Compose convention.
 ktlint_function_naming_ignore_when_annotated_with = Composable
 

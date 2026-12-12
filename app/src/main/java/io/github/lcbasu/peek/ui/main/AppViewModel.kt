@@ -108,7 +108,7 @@ class AppViewModel(
         val mints =
             try {
                 chain.genesisTokenMints(session.address)
-            } catch (e: ApiException) {
+            } catch (ignored: ApiException) {
                 return
             }
         if (mints.isNotEmpty() && sessions.session.value?.address == session.address) {

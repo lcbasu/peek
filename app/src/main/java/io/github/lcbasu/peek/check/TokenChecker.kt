@@ -263,7 +263,7 @@ class TokenChecker(
     private suspend fun <T> optional(block: suspend () -> T): T? =
         try {
             block()
-        } catch (e: ApiException) {
+        } catch (ignored: ApiException) {
             null
         }
 

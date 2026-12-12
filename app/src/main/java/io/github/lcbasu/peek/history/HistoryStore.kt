@@ -83,10 +83,10 @@ class FileHistoryStore(
         if (!file.exists()) return emptyList()
         return try {
             PeekJson.decodeFromString(SERIALIZER, file.readText())
-        } catch (e: SerializationException) {
+        } catch (ignored: SerializationException) {
             setAside()
             emptyList()
-        } catch (e: IllegalArgumentException) {
+        } catch (ignored: IllegalArgumentException) {
             setAside()
             emptyList()
         }

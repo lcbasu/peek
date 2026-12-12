@@ -204,7 +204,7 @@ class SheetViewModel(
                 val amount =
                     try {
                         chain.tokenBalance(owner, ready.report.token.address)
-                    } catch (e: ApiException) {
+                    } catch (ignored: ApiException) {
                         return@launch
                     }
                 val position = Position.of(amount, ready.report) ?: return@launch
