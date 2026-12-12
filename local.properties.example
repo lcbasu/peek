@@ -1,0 +1,14 @@
+# Copy to local.properties (gitignored). Android Studio adds sdk.dir itself.
+#
+# The Cloudflare Worker that holds the CoinGecko key (see worker/README section in the root README).
+# Release builds require it.
+peek.workerUrl=https://peek-worker.example.workers.dev
+# No key? `cd worker && npm run dev:fixtures` and, for the emulator, use:
+# peek.workerUrl=http://10.0.2.2:8787
+#
+# Optional: a Solana JSON-RPC URL. Defaults to <workerUrl>/rpc, else public mainnet.
+# peek.rpcUrl=https://api.mainnet-beta.solana.com
+#
+# Debug builds only, instead of a Worker: your own CoinGecko key. Never used by release builds.
+# coingecko.demoKey=CG-...
+# coingecko.proKey=CG-...

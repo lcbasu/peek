@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - name: Lint (ktlint, detekt)
+        run: ./gradlew --no-daemon --continue ktlintCheck detekt
+      - name: Unit tests (fixtures only; no network, no keys)
+        run: ./gradlew --no-daemon testDebugUnitTest
+      - name: Debug APK builds
+        run: ./gradlew --no-daemon assembleDebug
+      - name: No CoinGecko key in the release config
+        run: |
+          ! grep -rnE 'CG-[A-Za-z0-9]{10,}' --include='*.kt' --include='*.kts' --include='*.properties' --include='*.ts' . 
+
+  worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Worker tests (node:test, no dependencies)
+        run: npm test

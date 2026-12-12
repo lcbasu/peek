@@ -28,3 +28,9 @@ worker/.dev.vars
 CLAUDE.md
 AGENTS.md
 .claude/
+
+# Local emulator screenshots (adb exec-out screencap)
+shots/
+
+# Solana Mobile fake wallet, built from source for emulator sign-in tests (Apache-2.0, not ours)
+.fakewallet/

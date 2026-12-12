@@ -1,0 +1,135 @@
+name: release
+
+# Builds the APK in public CI and attaches it, with its SHA-256, to a GitHub
+# Release. Nothing is built on a laptop.
+#
+# A version tag (v1.0.0) publishes. A pull request that touches this file, or a
+# manual run, is a dry run: same build, same checksum, nothing published.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - app/build.gradle.kts
+      - app/proguard-rules.pro
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # Dry runs only: a release build refuses to build without a Worker URL, and a
+  # dry run has no reason to need the real one. Tag builds never use this.
+  DRY_RUN_WORKER_URL: https://peek-worker.example.invalid
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Tag matches versionName
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -nE 's/^\s*versionName = "([^"]+)".*/\1/p' app/build.gradle.kts)
+          if [[ "v$version" != "$TAG" ]]; then
+            echo "::error::Tag $TAG does not match versionName $version in app/build.gradle.kts. Bump versionName (and versionCode), then tag v$version."
+            exit 1
+          fi
+
+      - name: Worker URL
+        env:
+          IS_TAG: ${{ startsWith(github.ref, 'refs/tags/v') }}
+          WORKER_URL: ${{ vars.PEEK_WORKER_URL }}
+        run: |
+          if [[ -n "$WORKER_URL" ]]; then
+            echo "PEEK_WORKER_URL=$WORKER_URL" >> "$GITHUB_ENV"
+          elif [[ "$IS_TAG" == "true" ]]; then
+            echo "::error::Set the repository variable PEEK_WORKER_URL (Settings > Secrets and variables > Actions > Variables) to the deployed Worker URL, then re-run."
+            exit 1
+          else
+            echo "PEEK_WORKER_URL=$DRY_RUN_WORKER_URL" >> "$GITHUB_ENV"
+          fi
+
+      - name: Unit tests (fixtures only; no network, no keys)
+        run: ./gradlew --no-daemon testDebugUnitTest
+
+      - name: Release APK (R8, no key inside)
+        run: ./gradlew --no-daemon assembleRelease
+
+      # Debug-signed: Android installs only signed APKs. The key is made fresh in
+      # this job and thrown away, so a newer release installs over an older one
+      # only after uninstalling it. A Play-grade upload key replaces this later.
+      - name: Debug-sign
+        run: |
+          unsigned=app/build/outputs/apk/release/app-release-unsigned.apk
+          if [[ ! -f "$unsigned" ]]; then
+            echo "::error::Expected $unsigned. If keystore.properties signing was added, drop this step."
+            exit 1
+          fi
+          keytool -genkeypair -v -keystore "$RUNNER_TEMP/debug.keystore" -storepass android -keypass android \
+            -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US" >/dev/null
+          build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          mkdir -p dist
+          "$build_tools/zipalign" -p -f 4 "$unsigned" "$RUNNER_TEMP/aligned.apk"
+          "$build_tools/apksigner" sign --ks "$RUNNER_TEMP/debug.keystore" --ks-pass pass:android \
+            --ks-key-alias androiddebugkey --key-pass pass:android \
+            --out dist/peek.apk "$RUNNER_TEMP/aligned.apk"
+          "$build_tools/apksigner" verify --print-certs dist/peek.apk | tee dist/signer.txt
+          rm -f "$RUNNER_TEMP/debug.keystore"
+
+      - name: Name and checksum
+        env:
+          NAME: peek-${{ github.ref_type == 'tag' && github.ref_name || 'dry-run' }}.apk
+        run: |
+          mv dist/peek.apk "dist/$NAME"
+          (cd dist && sha256sum "$NAME" > SHA256SUMS && cat SHA256SUMS) | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: peek-apk
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: peek-apk
+          path: dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          sed "s/{{TAG}}/$TAG/g; s/{{SHA256}}/$(cut -d' ' -f1 dist/SHA256SUMS)/g" .github/release-notes.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" dist/*.apk dist/SHA256SUMS --title "Peek $TAG" \
+            --notes-file "$RUNNER_TEMP/notes.md" --verify-tag

@@ -1,0 +1,43 @@
+{
+  "data": {
+    "id": "solana_AbT9GUPfMcU3QdHUTWynZCa2Qn9zpMzHjoBdhm3ALxLz",
+    "type": "token",
+    "attributes": {
+      "address": "AbT9GUPfMcU3QdHUTWynZCa2Qn9zpMzHjoBdhm3ALxLz",
+      "name": "Kite",
+      "symbol": "KITE",
+      "decimals": 6,
+      "image_url": null,
+      "coingecko_coin_id": null,
+      "websites": [],
+      "gt_score": 88.1,
+      "gt_score_details": {
+        "pool": 20.0,
+        "transaction": 10.0,
+        "creation": 50.0,
+        "info": 0.0,
+        "holders": 25.0
+      },
+      "gt_verified": false,
+      "categories": [
+        "Pump Fun"
+      ],
+      "holders": {
+        "count": 48210,
+        "distribution_percentage": {
+          "top_10": "18.4",
+          "11_20": "9.1",
+          "21_40": "8.2",
+          "rest": "64.3"
+        },
+        "last_updated": "2026-12-15T08:58:10Z"
+      },
+      "mint_authority": "no",
+      "freeze_authority": "no",
+      "is_honeypot": false,
+      "is_nsfw": false,
+      "developer_address": "H6Y6fMwwW1adjL4uG7zXQdgVUB5hDP5xf57q4T8zisTc",
+      "developer_holding_percentage": "4.1"
+    }
+  }
+}

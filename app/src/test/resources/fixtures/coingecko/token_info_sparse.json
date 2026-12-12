@@ -1,0 +1,19 @@
+{
+  "data": {
+    "id": "solana_Fdzx2Y334eHhLeqTunsfi1h4sGGdhdjsQQnh4HDcdZsd",
+    "type": "token",
+    "attributes": {
+      "address": "Fdzx2Y334eHhLeqTunsfi1h4sGGdhdjsQQnh4HDcdZsd",
+      "symbol": "FROG",
+      "holders": {
+        "count": null,
+        "distribution_percentage": {
+          "top_10": 54
+        }
+      },
+      "mint_authority": null,
+      "freeze_authority": "yes",
+      "is_honeypot": null
+    }
+  }
+}

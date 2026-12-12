@@ -1,0 +1,80 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "context": {
+      "slot": 341234567,
+      "apiVersion": "2.3.1"
+    },
+    "value": [
+      {
+        "data": {
+          "parsed": {
+            "info": {
+              "decimals": 0,
+              "extensions": [
+                {
+                  "extension": "metadataPointer",
+                  "state": {
+                    "metadataAddress": "HAecaWRJzwwuEYMd29CHzyHYKhpYvkRSjQzyNHjepsrw"
+                  }
+                },
+                {
+                  "extension": "tokenGroupMember",
+                  "state": {
+                    "group": "GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te",
+                    "memberNumber": 12345,
+                    "mint": "HAecaWRJzwwuEYMd29CHzyHYKhpYvkRSjQzyNHjepsrw"
+                  }
+                }
+              ],
+              "supply": "1"
+            },
+            "type": "mint"
+          },
+          "program": "spl-token-2022",
+          "space": 400
+        },
+        "executable": false,
+        "lamports": 1,
+        "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "rentEpoch": 0,
+        "space": 400
+      },
+      {
+        "data": {
+          "parsed": {
+            "info": {
+              "decimals": 0,
+              "extensions": [
+                {
+                  "extension": "metadataPointer",
+                  "state": {
+                    "metadataAddress": "HAecaWRJzwwuEYMd29CHzyHYKhpYvkRSjQzyNHjepsrw"
+                  }
+                },
+                {
+                  "extension": "tokenGroupMember",
+                  "state": {
+                    "group": "SomeOtherGroup1111111111111111111111111111",
+                    "memberNumber": 12345,
+                    "mint": "HAecaWRJzwwuEYMd29CHzyHYKhpYvkRSjQzyNHjepsrw"
+                  }
+                }
+              ],
+              "supply": "1"
+            },
+            "type": "mint"
+          },
+          "program": "spl-token-2022",
+          "space": 400
+        },
+        "executable": false,
+        "lamports": 1,
+        "owner": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
+        "rentEpoch": 0,
+        "space": 400
+      }
+    ]
+  }
+}

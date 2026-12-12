@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Peek · check any Solana token without leaving the chat</title>
+<style>
+@font-face { font-family: "Instrument Serif"; src: url(../landing/fonts/instrument-serif-400.woff2) format("woff2"); font-weight: 400; }
+@font-face { font-family: Inter; src: url(../landing/fonts/inter-var.woff2) format("woff2"); font-weight: 100 900; }
+:root {
+  /* the landing page's palette (landing/index.html) */
+  --paper: #F5F3EC; --paper-2: #ECE9DF; --panel: #fff; --ink: #121411; --ink-2: #3E423B; --ink-3: #73776E; --rule: #DEDACE;
+  --cit: #DCEF5E; --cit-2: #EEF8B4; --cit-ink: #3D4A00; --clear: #166C43; --clear-bg: #E2F0E6; --stop: #AE3220; --stop-bg: #F7E0DA;
+  --serif: "Instrument Serif", Georgia, serif; --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--paper); }
+body { font-family: Inter, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
+.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; overflow: hidden; background: var(--paper); will-change: opacity, transform; }
+.abs { position: absolute; }
+.serif { font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em; }
+mark { background: linear-gradient(transparent 12%, var(--cit) 12%, var(--cit) 88%, transparent 88%); background-size: var(--hl, 100%) 100%; background-repeat: no-repeat; color: inherit; padding: 0 6px; margin: 0 -3px; }
+
+/* ---------- phone: the screenshot sits in a 1080 x 2424 layer scaled to fit ---------- */
+.phone { position: absolute; border-radius: 58px; background: #121411; padding: 11px; box-shadow: 0 2px 0 rgb(18 20 17 / 0.06), 0 50px 100px -45px rgb(18 20 17 / 0.55), 0 0 0 1px rgb(18 20 17 / 0.12); }
+.phone .vp { position: relative; overflow: hidden; border-radius: 48px; background: #000; }
+.phone .scr { position: absolute; left: 0; top: 0; width: 1080px; height: 2424px; transform-origin: 0 0; }
+.phone .scr img, .phone .scr .crop { position: absolute; left: 0; top: 0; width: 1080px; height: 2424px; opacity: 0; }
+.phone .scr .crop { overflow: hidden; }
+.phone .scr .crop img { opacity: 1; }
+.touch { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgb(18 20 17 / 0.28); box-shadow: 0 0 0 4px rgb(255 255 255 / 0.85); opacity: 0; }
+.ring { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 6px solid rgb(18 20 17 / 0.55); opacity: 0; }
+.rowhl { position: absolute; left: 26px; right: 26px; border-radius: 26px; box-shadow: 0 0 0 7px var(--cit), 0 0 0 9px rgb(61 74 0 / 0.35); opacity: 0; }
+
+.pill { position: absolute; display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 999px; font-size: 22px; font-weight: 550; white-space: nowrap; }
+.pill.sample { background: var(--paper-2); color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--rule); }
+.pill.sample i { width: 10px; height: 10px; border-radius: 50%; background: #8E5600; }
+.pill.live { background: var(--clear-bg); color: var(--clear); box-shadow: inset 0 0 0 1.5px rgb(22 108 67 / 0.25); }
+.pill.live i { width: 10px; height: 10px; border-radius: 50%; background: var(--clear); }
+.eyebrow { font-size: 26px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.01em; }
+.h1 { font-family: var(--serif); font-size: 104px; line-height: 1.0; letter-spacing: -0.015em; }
+.h2 { font-family: var(--serif); font-size: 84px; line-height: 1.02; letter-spacing: -0.015em; }
+.cg { display: inline-flex; align-items: center; gap: 10px; font-size: 24px; color: var(--ink-3); font-weight: 500; }
+.chips { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+.chips li { font: 500 26px/1.25 var(--mono); padding: 16px 24px; border-radius: 18px; background: var(--panel); box-shadow: inset 0 0 0 1.5px var(--rule); color: var(--ink-2); }
+.chips li b { font-weight: 650; color: var(--ink); font-family: Inter, sans-serif; display: block; font-size: 24px; margin-bottom: 4px; }
+.chips li.on { box-shadow: inset 0 0 0 3px var(--cit-ink); background: var(--cit-2); }
+
+/* ---------- problem ---------- */
+#pb-grid { position: absolute; left: 260px; top: 150px; width: 1400px; display: grid; grid-template-columns: repeat(50, 1fr); gap: 10px 10px; }
+#pb-grid i { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); }
+#pb-num { position: absolute; left: 0; right: 0; top: 600px; text-align: center; }
+#pb-num .n { font-family: var(--serif); font-size: 150px; line-height: 1; }
+#pb-num .s { font-size: 34px; color: var(--ink-2); margin-top: 18px; font-weight: 500; }
+#pb-src { position: absolute; left: 0; right: 0; top: 960px; text-align: center; font-size: 22px; color: var(--ink-3); }
+
+/* ---------- brand / close ---------- */
+.lockup { position: absolute; left: 0; right: 0; display: flex; justify-content: center; align-items: center; gap: 40px; }
+.lockup .wm { font-family: var(--serif); font-size: 230px; line-height: 1; letter-spacing: -0.02em; }
+.tag { position: absolute; left: 0; right: 0; text-align: center; font-family: var(--serif); font-size: 72px; line-height: 1.1; }
+.small { position: absolute; left: 0; right: 0; text-align: center; font-size: 28px; color: var(--ink-3); font-weight: 500; }
+
+/* ---------- trust ---------- */
+.trust { list-style: none; display: flex; flex-direction: column; gap: 34px; }
+.trust li { display: flex; gap: 28px; align-items: center; font-size: 40px; font-weight: 560; letter-spacing: -0.02em; line-height: 1.15; }
+.trust li svg { flex: none; width: 76px; height: 76px; padding: 18px; border-radius: 22px; background: var(--clear-bg); color: var(--clear); }
+.trust li span small { display: block; font-size: 25px; font-weight: 450; color: var(--ink-3); letter-spacing: 0; margin-top: 6px; }
+.steps { list-style: none; display: flex; flex-direction: column; gap: 22px; }
+.steps li { display: flex; gap: 22px; align-items: center; font-size: 38px; font-weight: 560; letter-spacing: -0.02em; color: var(--ink-3); }
+.steps li em { font-style: normal; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; background: var(--paper-2); color: var(--ink-3); box-shadow: inset 0 0 0 1.5px var(--rule); }
+.steps li.on { color: var(--ink); }
+.steps li.on em { background: var(--cit); color: var(--cit-ink); box-shadow: none; }
+.lbl { position: absolute; text-align: center; font-size: 30px; font-weight: 600; letter-spacing: -0.01em; }
+.lbl small { display: block; font-size: 22px; font-weight: 500; color: var(--ink-3); margin-top: 4px; }
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <!-- Peek's mark, from landing/index.html -->
+  <symbol id="mark" viewBox="0 0 32 32"><rect fill="#121411" height="30" rx="9" width="30" x="1" y="1"/><path d="M7 19.5a9 9 0 0 1 18 0z" fill="#DCEF5E"/><circle cx="16" cy="16.2" fill="#121411" r="3"/><path d="M5.5 19.5h21" stroke="#F5F3EC" stroke-linecap="round" stroke-width="1.6"/><rect fill="#F5F3EC" height="2" opacity=".55" rx="1" width="12" x="10" y="23"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-shieldok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.4-3 7.8-7 9.5-4-1.7-7-5.1-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></symbol>
+</svg>
+
+<!-- 1 · hook -->
+<section class="scene" id="s-hook">
+  <div class="phone" id="ph-hook" data-shots="c01-chat"></div>
+  <div class="pill sample abs" id="hk-pill" style="left:1290px;top:150px"><i></i>Sample chat · real token addresses</div>
+</section>
+
+<!-- 2 · problem -->
+<section class="scene" id="s-problem">
+  <div id="pb-grid"></div>
+  <div id="pb-num"><div class="n">97,000 <span style="color:var(--ink-3)">of 7 million</span></div><div class="s">tokens launched on pump.fun kept $1,000 or more in their pool</div></div>
+  <div id="pb-src">Each dot is 10,000 tokens. Source: Solidus Labs, The 2025 Rug Pull Report (May 2025), Jan 2024 to Mar 2025.</div>
+</section>
+
+<!-- 3 · brand -->
+<section class="scene" id="s-brand">
+  <div class="lockup" style="top:300px"><svg id="br-mark" width="210" height="210"><use href="#mark"/></svg><span class="wm" id="br-wm">peek</span></div>
+  <div class="tag" id="br-tag" style="top:600px">Check any Solana token <mark id="br-hl">without leaving the chat.</mark></div>
+</section>
+
+<!-- 3b · wallet sign-in: release build, Solana Mobile's Fake Wallet, Android emulator -->
+<section class="scene" id="s-wallet">
+  <div class="phone" id="ph-wallet" data-shots="w03-welcome w05-wallet w06-signed-in"></div>
+  <div class="abs" id="wl-txt" style="left:150px;top:230px;width:900px">
+    <div class="eyebrow">Mobile Wallet Adapter · Sign in with Solana</div>
+    <div class="h2" style="margin-top:22px">Sign in with<br><mark>your wallet.</mark></div>
+    <ul class="steps" id="wl-steps" style="margin-top:56px">
+      <li><em>1</em>Tap Connect wallet</li>
+      <li><em>2</em>Approve it in your wallet</li>
+      <li><em>3</em>Signed in</li>
+    </ul>
+  </div>
+  <div class="pill live abs" id="wl-pill" style="left:150px;top:900px"><i></i>Live · Android emulator · Solana Mobile Fake Wallet</div>
+</section>
+
+<!-- 4 · press, risky, why: one phone, the camera moves -->
+<section class="scene" id="s-phone">
+  <div class="phone" id="ph-main" data-shots="c01-chat c02-select c03-sheet-4 c04-risky c05-why"></div>
+  <div class="abs" id="pm-a" style="left:150px;top:300px;width:820px">
+    <div class="eyebrow">Any app with a text menu</div>
+    <div class="h1" style="margin-top:22px">Long-press.<br>Peek.</div>
+  </div>
+  <div class="abs" id="pm-b" style="left:150px;top:150px;width:820px">
+    <div class="h2"><span style="color:var(--stop)">1 thing</span> to know.</div>
+    <div class="cg" style="margin:18px 0 34px"><svg width="26" height="26"><use href="#i-eye"/></svg>Every line from one CoinGecko onchain field</div>
+    <ul class="chips" id="pm-chips">
+      <li><b>Thin pool: $4.9k</b>reserve_in_usd 4,932</li>
+      <li><b>No one can freeze</b>freeze_authority no</li>
+      <li><b>No one can print more</b>mint_authority no</li>
+      <li><b>People hold 24% of the top 10</b>top_holders pools 34.2455</li>
+      <li><b>Buyers and sellers about even</b>transactions.h1 sells 798 · buys 841</li>
+    </ul>
+  </div>
+  <div class="abs" id="pm-c" style="left:150px;top:200px;width:820px">
+    <div class="h2">The proof, <mark>one tap</mark> away.</div>
+    <ul class="chips" id="pm-why" style="margin-top:46px">
+      <li><b>Price, 24 h</b>/pools/{pool}/ohlcv/hour</li>
+      <li><b>If you sell now</b>x·y=k on reserve_in_usd</li>
+      <li><b>Who holds it</b>/tokens/{address}/top_holders</li>
+      <li><b>Buys vs sells</b>/pools/{pool}/trades</li>
+    </ul>
+  </div>
+  <div class="pill live abs" id="pm-pill" style="left:150px;top:960px"><i></i>Live data · Data by CoinGecko API · 12 Dec 2026</div>
+</section>
+
+<!-- 5 · safe vs risky -->
+<section class="scene" id="s-safe">
+  <div class="h2 abs" id="sf-h" style="left:0;right:0;top:70px;text-align:center">Same check. <mark>Different answer.</mark></div>
+  <div class="phone" id="ph-moon" data-shots="c04-risky"></div>
+  <div class="phone" id="ph-kite" data-shots="c06-select-kite c07-load-3 c07-load-9 c08-safe"></div>
+  <div class="lbl" id="sf-l1"><span style="color:var(--stop)">WDOG</span> · 1 flag<small>live · Data by CoinGecko API</small></div>
+  <div class="lbl" id="sf-l2"><span style="color:var(--clear)">Wrapped SOL</span> · nothing unusual<small>live · Data by CoinGecko API</small></div>
+</section>
+
+<!-- 6 · Quick Settings tile -->
+<section class="scene" id="s-tile">
+  <div class="phone" id="ph-tile" data-shots="c09-msgs c10-msg-selected c11-copied c13-qs c14-tile-5 c15-tile-sheet"></div>
+  <div class="abs" style="left:1060px;top:250px;width:760px" id="tl-txt">
+    <div class="h2">Copied it?<br><mark>Tap the tile.</mark></div>
+    <ul class="steps" id="tl-steps" style="margin-top:56px">
+      <li><em>1</em>Copy in any app</li>
+      <li><em>2</em>Pull down Quick Settings</li>
+      <li><em>3</em>Tap Peek</li>
+    </ul>
+  </div>
+  <div class="pill sample abs" id="tl-pill" style="left:1060px;top:900px"><i></i>Sample token · recorded test data</div>
+</section>
+
+<!-- 7 · trust -->
+<section class="scene" id="s-trust">
+  <div class="phone" id="ph-trust" data-shots="c17-settings"></div>
+  <div class="abs" style="left:900px;top:190px;width:900px">
+    <div class="h2" id="tr-h">Read-only. <mark>Always.</mark></div>
+    <ul class="trust" style="margin-top:60px">
+      <li id="tr0"><svg><use href="#i-shieldok"/></svg><span>Never asks to sign a transaction<small>Wallet sign-in only, through Mobile Wallet Adapter</small></span></li>
+      <li id="tr1"><svg><use href="#i-eye"/></svg><span>Can't read your screen or chats<small>No accessibility service. It sees only the text you send it.</small></span></li>
+      <li id="tr2"><svg><use href="#i-key"/></svg><span>Our CoinGecko key stays on our server<small>A Cloudflare Worker holds it. It is not in the app.</small></span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8 · close -->
+<section class="scene" id="s-close">
+  <div class="lockup" style="top:290px"><svg id="cl-mark" width="180" height="180"><use href="#mark"/></svg><span class="wm" id="cl-wm" style="font-size:200px">peek</span></div>
+  <div class="tag" id="cl-line" style="top:540px"><mark>Peek before you buy.</mark></div>
+  <div class="small" id="cl-cta" style="top:690px;font-size:44px;color:var(--ink);font-weight:600;letter-spacing:-0.02em"><svg width="40" height="40" style="vertical-align:-7px;margin-right:12px"><use href="#i-code"/></svg>github.com/lcbasu/peek</div>
+  <div class="small" id="cl-small" style="top:780px">Free and open source · Android APK · Read-only · Data by CoinGecko API</div>
+</section>
+
+<script src="vo/durations.js"></script>
+<script src="vo/words.js"></script>
+<script src="film.js"></script>
+</body>
+</html>
