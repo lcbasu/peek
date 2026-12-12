@@ -31,6 +31,14 @@ object SheetCopy {
         }
     }
 
+    /** The Why header pill, mock 17: "4 flags", "1 flag", "No flags" (a bare "0" read as a glitch). */
+    fun flags(count: Int): String =
+        when (count) {
+            0 -> "No flags"
+            1 -> "1 flag"
+            else -> "$count flags"
+        }
+
     /** "CoinGecko is busy. Showing the check from 41 s ago. Retrying in 19 s." */
     fun stale(banner: StaleBanner): String =
         "CoinGecko is busy. Showing the check from ${Format.shortAge(banner.ageMillis)} ago. " +

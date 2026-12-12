@@ -31,6 +31,13 @@ class SheetCopyTest {
     }
 
     @Test
+    fun `why pill names the flags instead of a bare number`() {
+        assertEquals("No flags", SheetCopy.flags(0))
+        assertEquals("1 flag", SheetCopy.flags(1))
+        assertEquals("4 flags", SheetCopy.flags(4))
+    }
+
+    @Test
     fun `stale banner and countdown copy`() {
         assertEquals(
             "CoinGecko is busy. Showing the check from 41 s ago. Retrying in 19 s.",

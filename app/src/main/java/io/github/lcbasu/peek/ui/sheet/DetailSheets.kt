@@ -63,7 +63,9 @@ fun WhySheet(
             title = "${report.token.symbol} · why",
             symbol = report.token.symbol,
             address = report.token.address.value,
-            pill = { Pill("${assessment.flagCount}", assessment.severity.takeIf { assessment.flagCount > 0 }) },
+            pill = {
+                Pill(SheetCopy.flags(assessment.flagCount), assessment.severity.takeIf { assessment.flagCount > 0 })
+            },
             onBack = actions.back,
         )
         val evidence = screen.evidence
