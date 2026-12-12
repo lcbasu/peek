@@ -119,6 +119,7 @@ object Format {
     private const val TEN = 10.0
     private const val HUNDRED = 100.0
     private const val NEAR_TOTAL = 99.5
+
     /** Shown as "0.1%" once it rounds there. */
     private const val MIN_SHOWN = 0.05
     private const val MILLIS_PER_SECOND = 1_000L

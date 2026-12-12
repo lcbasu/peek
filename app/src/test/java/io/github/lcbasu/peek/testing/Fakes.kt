@@ -43,8 +43,7 @@ class FakeTokenData : TokenDataSource {
 
     override suspend fun pool(address: String): PoolResponse = record("pool") { poolLookup(address) }
 
-    override suspend fun topHolders(token: SolanaAddress): TopHoldersResponse =
-        record("holders") { holders(token) }
+    override suspend fun topHolders(token: SolanaAddress): TopHoldersResponse = record("holders") { holders(token) }
 
     override suspend fun trades(
         pool: String,

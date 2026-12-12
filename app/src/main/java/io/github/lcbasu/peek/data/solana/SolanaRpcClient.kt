@@ -29,7 +29,14 @@ class SolanaRpcClient(
     private val http: HttpExecutor,
 ) : ChainReader {
     override suspend fun accountKind(address: SolanaAddress): AccountKind {
-        val result = call("getAccountInfo", buildJsonArray { add(address.value); add(jsonParsed()) })
+        val result =
+            call(
+                "getAccountInfo",
+                buildJsonArray {
+                    add(address.value)
+                    add(jsonParsed())
+                },
+            )
         val account = (result as? JsonObject)?.get("value") as? JsonObject ?: return AccountKind.Missing
         val owner = account.string("owner")
         return when {

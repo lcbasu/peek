@@ -15,11 +15,22 @@ class WalletTest {
     private fun siws(
         domain: String,
         address: String,
-    ) = (
-        "$domain wants you to sign in with your Solana account:\n$address\n\n" +
-            "${SignInMessage.STATEMENT}\n\nURI: https://$domain\nVersion: 1\nChain ID: mainnet\n" +
-            "Nonce: mJM9Rb23WHy4BGaG\nIssued At: 2026-12-15T09:12:44Z"
-    ).encodeToByteArray()
+    ): ByteArray {
+        val message =
+            """
+            |$domain wants you to sign in with your Solana account:
+            |$address
+            |
+            |${SignInMessage.STATEMENT}
+            |
+            |URI: https://$domain
+            |Version: 1
+            |Chain ID: mainnet
+            |Nonce: mJM9Rb23WHy4BGaG
+            |Issued At: 2026-12-15T09:12:44Z
+            """.trimMargin()
+        return message.encodeToByteArray()
+    }
 
     @Test
     fun `a SIWS message for our domain and the signer is accepted`() {

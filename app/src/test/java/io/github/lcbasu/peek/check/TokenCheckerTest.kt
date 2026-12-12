@@ -27,8 +27,7 @@ class TokenCheckerTest {
 
     private fun moon() = CheckTarget.Address(Fixtures.MOON)
 
-    private suspend fun Flow<CheckEvent>.outcome(): CheckOutcome =
-        (toList().last() as CheckEvent.Finished).outcome
+    private suspend fun Flow<CheckEvent>.outcome(): CheckOutcome = (toList().last() as CheckEvent.Finished).outcome
 
     @Test
     fun `risky token ticks every step and ends ready`() =

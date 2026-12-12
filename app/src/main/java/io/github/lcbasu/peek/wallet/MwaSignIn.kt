@@ -66,20 +66,18 @@ class MwaSignIn(
             message: String,
         ): SignInResult {
             val causes = generateSequence<Throwable>(e) { it.cause }.take(MAX_CAUSE_DEPTH).toList()
-            val declined =
-                causes.any { cause ->
-                    cause is CancellationException ||
-                        (
-                            cause is JsonRpc20Client.JsonRpc20RemoteException &&
-                                cause.code == ProtocolContract.ERROR_AUTHORIZATION_FAILED
-                        )
-                }
+            val declined = causes.any { it is CancellationException || isRejection(it) }
             return when {
                 declined -> SignInResult.Declined
                 causes.any { it is TimeoutException } -> SignInResult.Failed(TIMED_OUT)
                 else -> SignInResult.Failed(message)
             }
         }
+
+        /** The wallet answered "no" to authorize. */
+        private fun isRejection(cause: Throwable): Boolean =
+            cause is JsonRpc20Client.JsonRpc20RemoteException &&
+                cause.code == ProtocolContract.ERROR_AUTHORIZATION_FAILED
 
         private const val MAX_CAUSE_DEPTH = 8
     }
