@@ -171,6 +171,32 @@ pick list, the DexScreener link FROG, `6oBo…Ajo5` a wallet, `5kL3…9Knq` too 
 `5qSL…fs2K` rate-limited. `curl -XPOST localhost:8787/__fixtures/rate-limit?on=1`
 rate-limits everything (`on=0` to stop); recorded times shift to "now".
 
+### Wallet sign-in on an emulator
+
+Solana Mobile's open-source [fake wallet](https://github.com/solana-mobile/mobile-wallet-adapter/tree/main/android/fakewallet)
+(Apache-2.0) answers Mobile Wallet Adapter requests with a throwaway key. Build
+it into the gitignored `.fakewallet/`:
+
+```sh
+git clone --depth 1 https://github.com/solana-mobile/mobile-wallet-adapter .fakewallet/mobile-wallet-adapter
+cd .fakewallet/mobile-wallet-adapter/android && ./gradlew :fakewallet:assembleDebug
+adb install fakewallet/build/outputs/apk/v1/debug/fakewallet-v1-debug.apk
+```
+
+Then tap **Connect wallet** in Peek. Each button on the wallet's screen hits one
+state:
+
+| Fake wallet button | What Peek shows |
+|---|---|
+| Sign in | "Signed in as …", setup |
+| Decline, or Back | "Sign-in cancelled in your wallet." with Try again |
+| Simulate internal error | "Sign-in didn't finish." with plain copy and Try again |
+| Simulate sign in not supported | the adapter falls back to authorize + sign message (the same SIWS text, never a transaction); Peek checks it the same way |
+
+The wallet's "Verification failed" line is expected: it checks
+`peek-sol.pages.dev/.well-known/assetlinks.json`, which needs the release
+signing key's fingerprint.
+
 ## Development
 
 ```sh
