@@ -16,9 +16,9 @@ complexity:
     # One owner per concern (Format, ReportMapper): count only the public surface.
     ignorePrivate: true
     ignoreAnnotatedFunctions: ['Composable', 'Preview']
-    thresholdInFiles: 16
-    thresholdInClasses: 16
-    thresholdInObjects: 16
+    allowedFunctionsPerFile: 16
+    allowedFunctionsPerClass: 16
+    allowedFunctionsPerObject: 16
 
 naming:
   FunctionNaming:
