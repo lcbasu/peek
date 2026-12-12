@@ -1,0 +1,30 @@
+# Gradle / Android build output
+build/
+.gradle/
+.kotlin/
+captures/
+*.apk
+*.aab
+*.iml
+.idea/
+.DS_Store
+
+# Secrets: never committed. local.properties holds the Worker URL and any
+# debug-only CoinGecko key; release signing lives in keystore.properties.
+local.properties
+keystore.properties
+*.jks
+*.keystore
+.env
+.env.*
+!.env.example
+
+# Worker
+worker/node_modules/
+worker/.wrangler/
+worker/.dev.vars
+
+# Agent and editor config that is personal, not project
+CLAUDE.md
+AGENTS.md
+.claude/

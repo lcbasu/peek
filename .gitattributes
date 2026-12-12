@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.jar binary
+*.ttf binary
+*.woff2 binary
+*.png binary
+*.webp binary
+# API fixtures are byte-exact test data: never convert line endings.
+app/src/test/resources/fixtures/** -text
