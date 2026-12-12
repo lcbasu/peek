@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Peek</string>
+    <!-- Shown in the text-selection menu next to Copy and Share. -->
+    <string name="process_text_label">Peek</string>
+    <string name="share_label">Peek</string>
+    <string name="tile_label">Peek</string>
+    <string name="tile_subtitle">Check clipboard</string>
+</resources>

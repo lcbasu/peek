@@ -1,10 +1,44 @@
 package io.github.lcbasu.peek.ui.sheet
 
 import io.github.lcbasu.peek.check.NotATokenReason
+import io.github.lcbasu.peek.domain.Format
+import io.github.lcbasu.peek.domain.PoolSnapshot
+import io.github.lcbasu.peek.domain.TokenReport
 import io.github.lcbasu.peek.net.ApiError
+import kotlin.math.roundToInt
 
 /** Sheet sentences that are not facts. One place, so tests can pin them. */
 object SheetCopy {
+    /** "Pool 3 h old · 1,284 holders · score 21/100", leaving out what is unknown. */
+    fun meta(
+        report: TokenReport,
+        nowMillis: Long,
+    ): String =
+        listOfNotNull(
+            report.pool?.createdAtMillis?.let { "Pool ${Format.age(nowMillis - it)} old" },
+            report.holders?.count?.let { "${Format.count(it)} holders" },
+            report.gtScore?.let { "score ${it.roundToInt()}/100" },
+        ).joinToString(" · ")
+
+    /** "−12.4% 1h" when the hour is known, else "+2.1% 24h"; null when CoinGecko gave neither. */
+    fun change(pool: PoolSnapshot?): Pair<String, Boolean>? {
+        val hour = pool?.priceChangeH1
+        val day = pool?.priceChangeH24
+        return when {
+            hour != null -> "${Format.change(hour)} 1h" to (hour < 0)
+            day != null -> "${Format.change(day)} 24h" to (day < 0)
+            else -> null
+        }
+    }
+
+    /** "CoinGecko is busy. Showing the check from 41 s ago. Retrying in 19 s." */
+    fun stale(banner: StaleBanner): String =
+        "CoinGecko is busy. Showing the check from ${Format.shortAge(banner.ageMillis)} ago. " +
+            "Retrying in ${banner.secondsLeft} s."
+
+    /** "Check again in 30 s", then "Check again". */
+    fun checkAgain(secondsLeft: Int): String = if (secondsLeft > 0) "Check again in $secondsLeft s" else "Check again"
+
     fun problem(error: ApiError): String =
         when (error) {
             ApiError.NotConfigured ->
