@@ -12,12 +12,16 @@
   "seconds": 3.74
  },
  {
+  "id": "wallet",
+  "seconds": 10.45
+ },
+ {
   "id": "press",
   "seconds": 2.82
  },
  {
   "id": "risky",
-  "seconds": 17.08
+  "seconds": 16.9
  },
  {
   "id": "why",
@@ -25,7 +29,7 @@
  },
  {
   "id": "safe",
-  "seconds": 7.79
+  "seconds": 8.35
  },
  {
   "id": "tile",

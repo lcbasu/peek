@@ -19,10 +19,10 @@
 
   // ---------- timeline ----------
   const W = window.WORDS, D = window.DUR;
-  const ORDER = ["hook", "problem", "brand", "press", "risky", "why", "safe", "tile", "trust", "close"];
+  const ORDER = ["hook", "problem", "brand", "wallet", "press", "risky", "why", "safe", "tile", "trust", "close"];
   const GAP = 0.7, LEAD = 0.35;
-  const TAIL = { hook: 0.6, problem: 1.4, brand: 0.6, press: 1.5, risky: 0.6, why: 0.5, safe: 1.6, tile: 2.6, trust: 0.9, close: 3.6 };
-  const HEAD = { press: 0.4, safe: 0.3, tile: 0.2 };  // silent lead-in before the line, for the action to start
+  const TAIL = { hook: 0.6, problem: 1.4, brand: 0.6, wallet: 2.2, press: 1.5, risky: 0.6, why: 0.5, safe: 1.6, tile: 2.6, trust: 0.9, close: 3.6 };
+  const HEAD = { wallet: 0.3, press: 0.4, safe: 1.6, tile: 0.2 };  // silent lead-in before the line, for the action to start
   const T = {}; let acc = 0.3;
   for (const id of ORDER) { const h = HEAD[id] || 0, len = h + D[id] + GAP + (TAIL[id] || 0); T[id] = { start: acc, voice: acc + LEAD + h, len }; acc += len; }
   const TOTAL = +acc.toFixed(3);
@@ -37,7 +37,7 @@
   const FADE = 0.55;
   const WIN = {
     "s-hook": [-1, T.problem.start + FADE + 0.05], "s-problem": [T.problem.start, T.brand.start + FADE + 0.05],
-    "s-brand": [T.brand.start, T.press.start + FADE + 0.05], "s-phone": [T.press.start, T.safe.start + FADE + 0.05],
+    "s-brand": [T.brand.start, T.wallet.start + FADE + 0.05], "s-wallet": [T.wallet.start, T.press.start + FADE + 0.05], "s-phone": [T.press.start, T.safe.start + FADE + 0.05],
     "s-safe": [T.safe.start, T.tile.start + FADE + 0.05], "s-tile": [T.tile.start, T.trust.start + FADE + 0.05],
     "s-trust": [T.trust.start, T.close.start + FADE + 0.05], "s-close": [T.close.start, TOTAL + 2],
   };
@@ -83,6 +83,7 @@
   const PH = {
     hook: Phone("ph-hook", 960, 960 - 220, 60),
     main: Phone("ph-main", 960, 1240, 60),
+    wallet: Phone("ph-wallet", 960, 1240, 60),
     moon: Phone("ph-moon", 780, 438, 185),
     kite: Phone("ph-kite", 780, 1098, 185),
     tile: Phone("ph-tile", 960, 380, 60),
@@ -137,22 +138,43 @@
     $("br-hl").style.setProperty("--hl", `${100 * seg(t, BR.hl - 0.05, BR.hl + 0.7)}%`);
   }
 
+  // 3b · wallet sign-in: Connect wallet -> the Fake Wallet's sheet -> SIGN IN -> signed in (frames w03, w05, w06)
+  const WL = { tap1: w("wallet", 6) + 0.1, sheet: 0, hd: w("wallet", 9) - 0.1, pay: w("wallet", 17) - 0.1, tap2: w("wallet", -1, true) + 0.25 };
+  WL.sheet = WL.tap1 + 0.45; WL.done = WL.tap2 + 0.6;
+  ev(WL.tap1, "click"); ev(WL.sheet, "flip"); ev(WL.tap2, "click"); ev(WL.done, "verdict");
+  function wallet(t) {
+    const u = t - T.wallet.start, P = PH.wallet;
+    const a = seg(t, WL.sheet, WL.sheet + 0.3), b = seg(t, WL.done, WL.done + 0.3);
+    P.set({ "w03-welcome": 1 - a, "w05-wallet": a * (1 - b), "w06-signed-in": b });
+    if (t < WL.tap1 + 0.7) P.touch(540, 2002, seg(t, WL.tap1 - 0.5, WL.tap1 - 0.25) * (1 - seg(t, WL.tap1 + 0.3, WL.tap1 + 0.7)), 0, t >= WL.tap1 ? t - WL.tap1 : null);
+    else if (t > WL.tap2 - 0.6 && t < WL.tap2 + 0.8) P.touch(152, 1514, seg(t, WL.tap2 - 0.6, WL.tap2 - 0.35) * (1 - seg(t, WL.tap2 + 0.4, WL.tap2 + 0.8)), 0, t >= WL.tap2 ? t - WL.tap2 : null);
+    else P.touch(0, 0, 0);
+    // highlight: the wallet's own header, then the sign-in text Peek sent, then "Signed in as"
+    if (t < WL.pay - 0.1) P.hl(300, 530, seg(t, WL.hd - 0.1, WL.hd + 0.3));
+    else if (t < WL.done) P.hl(985, 1140, seg(t, WL.pay - 0.1, WL.pay + 0.3) * (1 - seg(t, WL.tap2 - 0.5, WL.tap2 - 0.2)));
+    else P.hl(195, 285, seg(t, WL.done + 0.2, WL.done + 0.5));
+    css(P.el, { opacity: segO(u, 0, 0.5) });
+    show($("wl-txt"), seg(u, 0.2, 0.8), 18); show($("wl-pill"), seg(u, 0.8, 1.3), 10);
+    [...$("wl-steps").children].forEach((li, i) => li.classList.toggle("on", t >= [WL.tap1, WL.sheet + 0.2, WL.done][i]));
+  }
+
   // 4 · press · risky · why --------------------------------
   const PR = { lp: w("press", 0) - 0.1, menu: w("press", 0) + 0.75, tap: w("press", -1) + 0.05 };
-  PR.scrim = PR.tap + 0.18; PR.sheet = PR.tap + 0.45;
-  const RK = { zoom: T.risky.voice - 0.1, rows: [w("risky", 10), w("risky", 15), w("risky", 19), w("risky", 21), w("risky", 26)], end: w("risky", -1, true) };
-  const ROWS = [[1217, 1408], [1408, 1557], [1557, 1705], [1705, 1853], [1853, 2001]];
+  // the live check took 1.0 s (the sheet's own timer): the loading sheet stays up that long
+  PR.scrim = PR.tap + 0.18; PR.sheet = PR.tap + 1.0;
+  const RK = { zoom: T.risky.voice - 0.1, rows: [w("risky", 13), w("risky", 25), w("risky", 27), w("risky", 29), w("risky", 35)], end: w("risky", -1, true) };
+  const ROWS = [[1120, 1315], [1315, 1463], [1463, 1611], [1611, 1854], [1854, 2023]];
   const WY = { tap: T.why.voice + 0.05, items: [w("why", 6), w("why", 8), w("why", 13), w("why", 17)] };
-  const WHY_CARDS = [[773, 1131], [1163, 1557], [1589, 1864], [1896, 2235]];
-  ev(PR.lp, "tick"); ev(PR.menu, "pop", { v: 0.45 }); ev(PR.tap, "click"); ev(PR.sheet, "flip"); ev(PR.sheet + 0.6, "verdict");
+  const WHY_CARDS = [[715, 1080], [1108, 1507], [1536, 1868], [1896, 2235]];
+  ev(PR.lp, "tick"); ev(PR.menu, "pop", { v: 0.45 }); ev(PR.tap, "click"); ev(PR.scrim, "flip"); ev(PR.sheet + 0.3, "verdict");
   RK.rows.forEach((x, i) => ev(x, "pop", { v: 0.45, k: i }));
   ev(WY.tap, "click"); ev(WY.tap + 0.2, "flip"); WY.items.forEach((x, i) => ev(x, "check", { k: i }));
   function phone(t) {
     const P = PH.main, u = t - T.press.start;
     // screens
     const why = seg(t, WY.tap + 0.15, WY.tap + 0.5);
-    P.set({ "c01-chat": t < PR.menu ? 1 : 0, "c02-select": t >= PR.menu && t < PR.scrim ? 1 : 0, "c03-sheet-6": t >= PR.scrim ? 1 : 0, "c04-risky": t >= PR.sheet ? 1 - why : 0, "c05-why": why });
-    P.slide("c04-risky", segO(t, PR.sheet, PR.sheet + 0.55));
+    const ld = seg(t, PR.scrim, PR.scrim + 0.25), rs = seg(t, PR.sheet, PR.sheet + 0.25);
+    P.set({ "c01-chat": t < PR.menu ? 1 : 0, "c02-select": t >= PR.menu && t < PR.scrim + 0.25 ? 1 : 0, "c03-sheet-4": ld * (1 - rs), "c04-risky": rs * (1 - why), "c05-why": why });
     // finger: long-press the address, then tap Peek, then Why
     if (t < PR.tap + 0.7) {
       const onMenu = t > PR.menu + 0.25;
@@ -185,16 +207,17 @@
   }
 
   // 5 · safe vs risky ---------------------------------------
-  const SF = { lp: T.safe.start + 0.45, tap: w("safe", 5), done: w("safe", 8) - 0.25, lbl: w("safe", 19) };
-  SF.menu = SF.lp + 0.85; SF.load = SF.tap + 0.4;
+  // live: the check took 2.4 s (the sheet's own timer), shown at that speed; the line starts once the tap is done
+  const SF = { lp: T.safe.start + 0.2, lbl: w("safe", 18) };
+  SF.menu = SF.lp + 0.85; SF.tap = SF.menu + 0.5; SF.load = SF.tap + 0.2; SF.mid = SF.tap + 1.3; SF.done = SF.tap + 2.4;
   ev(SF.lp, "tick"); ev(SF.menu, "pop", { v: 0.4 }); ev(SF.tap, "click"); ev(SF.load, "flip"); ev(SF.done, "check", { k: 2 }); ev(SF.lbl, "chime", { v: 0.6 });
   function safe(t) {
     const u = t - T.safe.start, K = PH.kite, M = PH.moon;
     M.set({ "c04-risky": 1 }); M.touch(0, 0, 0); M.hl(0, 0, 0);
     css(M.el, { opacity: segO(u, 0.0, 0.6), transform: `translateX(${(1 - segO(u, 0, 0.6)) * -40}px)` });
     css(K.el, { opacity: segO(u, 0.1, 0.7), transform: `translateX(${(1 - segO(u, 0.1, 0.7)) * 40}px)` });
-    K.set({ "c01-chat": t < SF.menu ? 1 : 0, "c06-select-kite": t >= SF.menu && t < SF.load ? 1 : 0, "c03-sheet-6": t >= SF.load ? 1 : 0, "c07-load-3": t >= SF.load && t < SF.done + 0.3 ? 1 : 0, "c08-safe": seg(t, SF.done, SF.done + 0.3) });
-    K.slide("c07-load-3", segO(t, SF.load, SF.load + 0.45));
+    const ld = seg(t, SF.load, SF.load + 0.25), dn = seg(t, SF.done, SF.done + 0.3);
+    K.set({ "c01-chat": t < SF.menu ? 1 : 0, "c06-select-kite": t >= SF.menu && t < SF.load + 0.25 ? 1 : 0, "c07-load-3": t < SF.mid ? ld : 0, "c07-load-9": t >= SF.mid ? 1 - dn : 0, "c08-safe": dn });
     const onMenu = t > SF.menu + 0.2;
     const x = onMenu ? lerp(800, 953, seg(t, SF.menu + 0.2, SF.tap - 0.1)) : 800, y = onMenu ? lerp(1990, 1850, seg(t, SF.menu + 0.2, SF.tap - 0.1)) : 1990;
     K.touch(x, y, seg(t, SF.lp - 0.3, SF.lp) * (1 - seg(t, SF.tap + 0.3, SF.tap + 0.7)), t < SF.menu ? clamp((t - SF.lp) / 0.85) : 0, t >= SF.tap ? t - SF.tap : null);
@@ -255,7 +278,7 @@
     show($("cl-small"), seg(t, CL.cta + 0.5, CL.cta + 1.1), 10);
   }
 
-  const RUN = { "s-hook": hook, "s-problem": problem, "s-brand": brand, "s-phone": phone, "s-safe": safe, "s-tile": tile, "s-trust": trust, "s-close": close };
+  const RUN = { "s-hook": hook, "s-problem": problem, "s-brand": brand, "s-wallet": wallet, "s-phone": phone, "s-safe": safe, "s-tile": tile, "s-trust": trust, "s-close": close };
   window.seek = function (t) {
     for (const id in WIN) {
       const [a, b] = WIN[id], el = $(id);

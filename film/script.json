@@ -1,25 +1,71 @@
 {
-  "voice": "ElevenLabs Rachelle (G3Il95iGz0lclzMySk7L), eleven_v3",
-  "scenes": [
-    {"id": "hook", "tag": "curious", "line": "A stranger in a group chat says this token will do a hundred x, and drops the address.",
-     "shows": "A sample group chat in Chrome on the emulator; the CA message lifts."},
-    {"id": "problem", "tag": "serious", "line": "Most new tokens don't last. Of seven million launched on pump dot fun, only about ninety-seven thousand kept even a thousand dollars in their pool.",
-     "shows": "97,000 of 7 million, sourced to Solidus Labs' 2025 Rug Pull Report."},
-    {"id": "brand", "tag": "excited", "line": "Meet Peek. Check any Solana token, without leaving the chat.",
-     "shows": "The Peek mark and wordmark, the line with the highlighter."},
-    {"id": "press", "tag": "confident", "line": "Long-press the address. Tap Peek.",
-     "shows": "The real Android text menu with Peek in it; the sheet slides up over the chat."},
-    {"id": "risky", "tag": "confident", "line": "Five plain facts slide up, straight from CoinGecko's API. A thin pool. The issuer can freeze your tokens, and print more. Ten wallets hold sixty-one percent. And sellers outnumber buyers, three to one.",
-     "shows": "The real sheet for MOON (sample); each row lights as it is read, with its CoinGecko field."},
-    {"id": "why", "tag": "calm", "line": "Tap Why for the proof: the price, what selling would really get you, who holds it, and who's selling.",
-     "shows": "The real Why sheet: price, sell curve, holders, buys vs sells."},
-    {"id": "safe", "tag": "warm", "line": "Same long-press on a healthier token: a deep pool, no one can freeze or print, holders spread out. Nothing unusual.",
-     "shows": "KITE (sample) checked from the same chat: green 'Nothing unusual', next to MOON."},
-    {"id": "tile", "tag": "confident", "line": "Copied an address in Messages? Pull down Quick Settings and tap the Peek tile.",
-     "shows": "Copy in Google Messages, the Peek tile, the sheet over Messages."},
-    {"id": "trust", "tag": "reassuring", "line": "Peek is read-only. It never asks you to sign a transaction, it can't read your screen or your chats, and our API key stays on our server.",
-     "shows": "The real Settings screen; three trust facts."},
-    {"id": "close", "tag": "excited", "line": "Peek before you buy. Free and open source, on GitHub.",
-     "shows": "Mark, wordmark, github.com/lcbasu/peek, Data by CoinGecko API."}
-  ]
+ "voice": "ElevenLabs Rachelle (G3Il95iGz0lclzMySk7L), eleven_v3",
+ "scenes": [
+  {
+   "id": "hook",
+   "tag": "curious",
+   "line": "A stranger in a group chat says this token will do a hundred x, and drops the address.",
+   "shows": "A sample group chat in Chrome on the emulator, with two real token addresses; the CA message lifts."
+  },
+  {
+   "id": "problem",
+   "tag": "serious",
+   "line": "Most new tokens don't last. Of seven million launched on pump dot fun, only about ninety-seven thousand kept even a thousand dollars in their pool.",
+   "shows": "97,000 of 7 million, sourced to Solidus Labs' 2025 Rug Pull Report."
+  },
+  {
+   "id": "brand",
+   "tag": "excited",
+   "line": "Meet Peek. Check any Solana token, without leaving the chat.",
+   "shows": "The Peek mark and wordmark, the line with the highlighter."
+  },
+  {
+   "id": "wallet",
+   "tag": "confident",
+   "line": "Sign in once with your Solana wallet. Here it's Solana Mobile's Fake Wallet, on an Android emulator. Peek asks for a sign-in, never a transaction.",
+   "shows": "Release build on the Pixel 9 emulator: Connect wallet, the Fake Wallet's Sign in with Solana sheet, SIGN IN, 'Signed in as CWYc...6B4w'."
+  },
+  {
+   "id": "press",
+   "tag": "confident",
+   "line": "Long-press the address. Tap Peek.",
+   "shows": "The real Android text menu with Peek in it; the sheet slides up over the chat."
+  },
+  {
+   "id": "risky",
+   "tag": "confident",
+   "line": "This is live data, straight from CoinGecko's API. One thing to know: a thin pool. Selling just a hundred dollars drops the price eight percent. No one can freeze or print more, pools aren't counted as owners, and buyers and sellers are about even.",
+   "shows": "The real sheet for WDOG, live from the deployed Worker on 12 Dec 2026 (check took 1.0 s); each row lights as it is read, with its CoinGecko field."
+  },
+  {
+   "id": "why",
+   "tag": "calm",
+   "line": "Tap Why for the proof: the price, what selling would really get you, who holds it, and who's selling.",
+   "shows": "The real Why sheet: price, sell curve, holders, buys vs sells."
+  },
+  {
+   "id": "safe",
+   "tag": "warm",
+   "line": "Same long-press on wrapped SOL: a deep pool, no one can freeze or print, and holders spread out. Nothing unusual.",
+   "shows": "Wrapped SOL checked live from the same chat (2.4 s, shown at real speed): green 'Nothing unusual', next to WDOG."
+  },
+  {
+   "id": "tile",
+   "tag": "confident",
+   "line": "Copied an address in Messages? Pull down Quick Settings and tap the Peek tile.",
+   "shows": "Copy in Google Messages, the Peek tile, the sheet over Messages (FROG, sample token: recorded test data)."
+  },
+  {
+   "id": "trust",
+   "tag": "reassuring",
+   "line": "Peek is read-only. It never asks you to sign a transaction, it can't read your screen or your chats, and our API key stays on our server.",
+   "shows": "The real Settings screen; three trust facts."
+  },
+  {
+   "id": "close",
+   "tag": "excited",
+   "line": "Peek before you buy. Free and open source, on GitHub.",
+   "shows": "Mark, wordmark, github.com/lcbasu/peek, Data by CoinGecko API."
+  }
+ ]
 }

@@ -34,6 +34,8 @@ mark { background: linear-gradient(transparent 12%, var(--cit) 12%, var(--cit) 8
 .pill { position: absolute; display: inline-flex; align-items: center; gap: 10px; padding: 10px 20px; border-radius: 999px; font-size: 22px; font-weight: 550; white-space: nowrap; }
 .pill.sample { background: var(--paper-2); color: var(--ink-2); box-shadow: inset 0 0 0 1.5px var(--rule); }
 .pill.sample i { width: 10px; height: 10px; border-radius: 50%; background: #8E5600; }
+.pill.live { background: var(--clear-bg); color: var(--clear); box-shadow: inset 0 0 0 1.5px rgb(22 108 67 / 0.25); }
+.pill.live i { width: 10px; height: 10px; border-radius: 50%; background: var(--clear); }
 .eyebrow { font-size: 26px; font-weight: 600; color: var(--ink-3); letter-spacing: 0.01em; }
 .h1 { font-family: var(--serif); font-size: 104px; line-height: 1.0; letter-spacing: -0.015em; }
 .h2 { font-family: var(--serif); font-size: 84px; line-height: 1.02; letter-spacing: -0.015em; }
@@ -84,7 +86,7 @@ mark { background: linear-gradient(transparent 12%, var(--cit) 12%, var(--cit) 8
 <!-- 1 · hook -->
 <section class="scene" id="s-hook">
   <div class="phone" id="ph-hook" data-shots="c01-chat"></div>
-  <div class="pill sample abs" id="hk-pill" style="left:1290px;top:150px"><i></i>Sample chat · sample tokens</div>
+  <div class="pill sample abs" id="hk-pill" style="left:1290px;top:150px"><i></i>Sample chat · real token addresses</div>
 </section>
 
 <!-- 2 · problem -->
@@ -100,22 +102,37 @@ mark { background: linear-gradient(transparent 12%, var(--cit) 12%, var(--cit) 8
   <div class="tag" id="br-tag" style="top:600px">Check any Solana token <mark id="br-hl">without leaving the chat.</mark></div>
 </section>
 
+<!-- 3b · wallet sign-in: release build, Solana Mobile's Fake Wallet, Android emulator -->
+<section class="scene" id="s-wallet">
+  <div class="phone" id="ph-wallet" data-shots="w03-welcome w05-wallet w06-signed-in"></div>
+  <div class="abs" id="wl-txt" style="left:150px;top:230px;width:900px">
+    <div class="eyebrow">Mobile Wallet Adapter · Sign in with Solana</div>
+    <div class="h2" style="margin-top:22px">Sign in with<br><mark>your wallet.</mark></div>
+    <ul class="steps" id="wl-steps" style="margin-top:56px">
+      <li><em>1</em>Tap Connect wallet</li>
+      <li><em>2</em>Approve it in your wallet</li>
+      <li><em>3</em>Signed in</li>
+    </ul>
+  </div>
+  <div class="pill live abs" id="wl-pill" style="left:150px;top:900px"><i></i>Live · Android emulator · Solana Mobile Fake Wallet</div>
+</section>
+
 <!-- 4 · press, risky, why: one phone, the camera moves -->
 <section class="scene" id="s-phone">
-  <div class="phone" id="ph-main" data-shots="c01-chat c02-select c03-sheet-6 c05-why" data-crops="c04-risky:841"></div>
+  <div class="phone" id="ph-main" data-shots="c01-chat c02-select c03-sheet-4 c04-risky c05-why"></div>
   <div class="abs" id="pm-a" style="left:150px;top:300px;width:820px">
     <div class="eyebrow">Any app with a text menu</div>
     <div class="h1" style="margin-top:22px">Long-press.<br>Peek.</div>
   </div>
   <div class="abs" id="pm-b" style="left:150px;top:150px;width:820px">
-    <div class="h2"><span style="color:var(--stop)">5 things</span> to know.</div>
+    <div class="h2"><span style="color:var(--stop)">1 thing</span> to know.</div>
     <div class="cg" style="margin:18px 0 34px"><svg width="26" height="26"><use href="#i-eye"/></svg>Every line from one CoinGecko onchain field</div>
     <ul class="chips" id="pm-chips">
-      <li><b>Thin pool</b>reserve_in_usd 9,412</li>
-      <li><b>Can freeze</b>freeze_authority yes</li>
-      <li><b>Can print more</b>mint_authority yes</li>
-      <li><b>Top 10 hold 61%</b>holders.distribution_percentage</li>
-      <li><b>Sellers 3 to 1</b>transactions.h1 sells 126 · buys 41</li>
+      <li><b>Thin pool: $4.9k</b>reserve_in_usd 4,932</li>
+      <li><b>No one can freeze</b>freeze_authority no</li>
+      <li><b>No one can print more</b>mint_authority no</li>
+      <li><b>People hold 24% of the top 10</b>top_holders pools 34.2455</li>
+      <li><b>Buyers and sellers about even</b>transactions.h1 sells 798 · buys 841</li>
     </ul>
   </div>
   <div class="abs" id="pm-c" style="left:150px;top:200px;width:820px">
@@ -127,16 +144,16 @@ mark { background: linear-gradient(transparent 12%, var(--cit) 12%, var(--cit) 8
       <li><b>Buys vs sells</b>/pools/{pool}/trades</li>
     </ul>
   </div>
-  <div class="pill sample abs" id="pm-pill" style="left:150px;top:960px"><i></i>Sample tokens · recorded test data, not live prices</div>
+  <div class="pill live abs" id="pm-pill" style="left:150px;top:960px"><i></i>Live data · Data by CoinGecko API · 12 Dec 2026</div>
 </section>
 
 <!-- 5 · safe vs risky -->
 <section class="scene" id="s-safe">
   <div class="h2 abs" id="sf-h" style="left:0;right:0;top:70px;text-align:center">Same check. <mark>Different answer.</mark></div>
   <div class="phone" id="ph-moon" data-shots="c04-risky"></div>
-  <div class="phone" id="ph-kite" data-shots="c06-select-kite c03-sheet-6 c08-safe" data-crops="c07-load-3:1237"></div>
-  <div class="lbl" id="sf-l1"><span style="color:var(--stop)">MOON</span> · 5 flags<small>sample token</small></div>
-  <div class="lbl" id="sf-l2"><span style="color:var(--clear)">KITE</span> · nothing unusual<small>sample token</small></div>
+  <div class="phone" id="ph-kite" data-shots="c06-select-kite c07-load-3 c07-load-9 c08-safe"></div>
+  <div class="lbl" id="sf-l1"><span style="color:var(--stop)">WDOG</span> · 1 flag<small>live · Data by CoinGecko API</small></div>
+  <div class="lbl" id="sf-l2"><span style="color:var(--clear)">Wrapped SOL</span> · nothing unusual<small>live · Data by CoinGecko API</small></div>
 </section>
 
 <!-- 6 · Quick Settings tile -->
