@@ -7,7 +7,7 @@
   <a href="https://github.com/lcbasu/peek/actions/workflows/ci.yml"><img alt="ci" src="https://github.com/lcbasu/peek/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="android" src="https://img.shields.io/badge/android-10%2B-3D4A00">
   <img alt="data" src="https://img.shields.io/badge/data-CoinGecko%20API-3D4A00">
-  <img alt="wallet" src="https://img.shields.io/badge/wallet-MWA%20sign--in%20only-3D4A00">
+  <img alt="wallet" src="https://img.shields.io/badge/wallet-SIWS%20sign--in%20only-3D4A00">
   <img alt="license" src="https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-lightgrey">
 </p>
 
@@ -33,23 +33,42 @@ Peek doesn't say buy or sell. It says what's true, and shows the CoinGecko
 field behind every sentence. It is read-only: the only thing you ever sign is
 sign-in.
 
+Everything here was built from 12 Dec 2026, during the hackathon.
+
+**Download:** [Peek v1.0.1 APK](https://github.com/lcbasu/peek/releases/download/v1.0.1/peek-v1.0.1.apk)
+from the [GitHub Release](https://github.com/lcbasu/peek/releases/tag/v1.0.1)
+(Android 10+, [verify its SHA-256](#verify-the-apk) first).
+
+<p align="center">
+  <img alt="Peek's sheet over a chat: Wrapped Dog, 1 thing to know, thin pool" src="docs/sheet-risky-live.png" width="200">
+  <img alt="Why: 24 h price, sell impact curve, who holds it, buys vs sells" src="docs/why-live.png" width="200">
+  <img alt="Wrapped SOL: nothing unusual, deep pool" src="docs/sheet-safe-live.png" width="200">
+  <img alt="Signed in with a wallet: three ways to Peek" src="docs/signed-in.png" width="200">
+</p>
+
+Live CoinGecko data through the deployed Worker, on the Pixel 9 emulator, 12 Dec
+2026: a thin-pool token, its Why page, wrapped SOL, and setup after wallet
+sign-in. The chat behind the sheet is a local sample page.
+
 ## Demo
 
 <!-- Video link added at release: upload film/out/peek-demo-1080p.mp4 to the v1.0.0 GitHub Release (or YouTube) and point both links here at it. -->
-<a href="https://github.com/lcbasu/peek/releases/latest"><img alt="Peek demo video (1 min 32 s)" src="docs/demo-thumbnail.jpg" width="640"></a>
+<a href="https://github.com/lcbasu/peek/releases/latest"><img alt="Peek demo video (1 min 48 s)" src="docs/demo-thumbnail.jpg" width="640"></a>
 
-A 92-second film: long-press an address in a chat, read the facts, tap Why,
-compare a healthy token, use the Quick Settings tile. **Video link added at
-release.** Tokens in it are samples from the test fixtures, not live prices.
-The film is code: [`film/`](film) rebuilds it from emulator captures.
+A 108-second film: long-press an address in a chat, read the facts, tap Why,
+compare a healthy token, sign in with a wallet (Solana Mobile's Fake Wallet on
+the emulator), use the Quick Settings tile. **Video link added at release.** The
+token screens are live CoinGecko data; frames from test fixtures are labelled
+as samples. The film is code: [`film/`](film) rebuilds it from emulator captures.
 
 ## Install
 
 1. On your phone (Android 10+), open the [latest Release](https://github.com/lcbasu/peek/releases/latest)
    and download `peek-vX.Y.Z.apk`.
 2. Open the file. When Android asks, allow your browser to install unknown apps.
-3. Open Peek. Sign-in is optional: any [Mobile Wallet Adapter](https://docs.solanamobile.com)
-   wallet works, and on Seeker, Seed Vault signs. Without it Peek still checks
+3. Open Peek. Sign-in is optional: on a Seeker, Seeker Connect opens the Seeker
+   Wallet directly; elsewhere any [Mobile Wallet Adapter](https://docs.solanamobile.com)
+   wallet works. Without it Peek still checks
    tokens; it just can't tell you what you hold.
 
 Each Release is debug-signed with a key made fresh for that build, so to move
@@ -80,6 +99,24 @@ in public CI; the run's log shows the same hash.
 Peek asks for one permission, internet. It has no accessibility service and
 cannot read your screen or your chats: it only sees the text you send it.
 
+## How CoinGecko API is used
+
+Every fact on the sheet is a CoinGecko onchain (GeckoTerminal) field, read on demand
+when you send Peek an address; nothing polls.
+
+- **Endpoints:** token info, token pools, pool trades, hourly OHLCV, pool search
+  and onchain token price (table below for which line uses which).
+- **Analyst plan only:** `/onchain/networks/solana/tokens/{address}/top_holders`
+  ("only available to Analyst, Lite, Pro, and Enterprise plan", CoinGecko docs),
+  which tells pools and exchanges apart from people in the top 10. The rest also
+  work on a Demo key.
+- **No key in the APK:** the app calls a Cloudflare Worker ([`worker/`](worker))
+  that adds the key (a Worker secret, `CG_API_KEY`) on the server, allows only
+  these paths and caches each answer for 60 s. A release build has no key and
+  refuses to build without `PEEK_WORKER_URL`; CI fails on any `CG-` key in code.
+- **Attribution:** "Data by CoinGecko API" sits under every sheet, Why page and
+  Home, and in the [landing page](landing/index.html) footer.
+
 ## What each line comes from
 
 | Line on the sheet | CoinGecko endpoint | Field |
@@ -105,12 +142,28 @@ That is how "worth $492 on paper" becomes "about $445 if you sold it all now".
 | Heavy selling | more than 2 sells per buy in the last hour, with at least 10 trades | `SELL_PRESSURE_RATIO` |
 | Honeypot | CoinGecko reports `is_honeypot: true` | `FactKind.HONEYPOT` |
 
-## Solana
+## How Solana Mobile is used
 
-- **Sign-in:** Mobile Wallet Adapter `authorize` + Sign In With Solana on
-  mainnet, for `peek-sol.pages.dev`. Peek checks that the signed message names
-  its domain and your account. It never calls `signTransactions` or
-  `signAndSendTransactions`; there is no code path that could.
+Peek started from Solana Mobile's official Kotlin template (see
+[Started from the official template](#started-from-the-official-template)) and
+keeps its wallet layer, Seeker Connect over Mobile Wallet Adapter.
+
+- **Sign In With Solana:** Seeker Connect `signIn` (MWA `authorize` with a SIWS
+  payload) on mainnet, for `peek-sol.pages.dev`: statement, URI, version, chain,
+  a fresh 16-letter nonce and the time. Peek accepts the answer only if the key
+  is a Solana address, the reported address is that key, and the signed text is
+  its message for that address and nonce. On a Seeker the Seeker Wallet opens
+  directly; elsewhere any MWA wallet does.
+- **Read-only:** Peek never calls `signTransactions` or
+  `signAndSendTransactions`; there is no code path that could. The only thing a
+  wallet ever signs is the sign-in message (for a wallet without SIWS, Seeker
+  Connect asks it to sign that same text as a message).
+- **Text menu:** `ACTION_PROCESS_TEXT` puts **Peek** in the selection menu of any
+  app, so the check starts where the address is.
+- **Share target:** `ACTION_SEND` (text/plain) takes DexScreener and pump.fun
+  links from Chrome or any app.
+- **Quick Settings tile:** a `TileService` checks the copied address from
+  anywhere, without opening an app first.
 - **Your position:** after sign-in, `getTokenAccountsByOwner` reads your
   balance so the sheet can say "You hold 1.2M MOON, about $445 if sold now",
   and Home rates every token you hold with the same checks.
@@ -139,6 +192,11 @@ failures with capped, jittered backoff; a 429 is never retried in a loop.
   background and Peek never sends notifications.
 
 ## Run it yourself
+
+Needs JDK 17+, the Android SDK (API 37) and Node 24 for the Worker.
+[`.env.example`](.env.example) lists every variable the app build, the Worker and
+CI read (`PEEK_WORKER_URL`, `PEEK_RPC_URL`, `CG_API_KEY`, `RPC_URL`, ...), with
+placeholders only.
 
 ```sh
 git clone https://github.com/lcbasu/peek && cd peek
@@ -171,6 +229,26 @@ pick list, the DexScreener link FROG, `6oBo…Ajo5` a wallet, `5kL3…9Knq` too 
 `5qSL…fs2K` rate-limited. `curl -XPOST localhost:8787/__fixtures/rate-limit?on=1`
 rate-limits everything (`on=0` to stop); recorded times shift to "now".
 
+### Started from the official template
+
+The project began from Solana Mobile's `kotlin-compose-minimal` template
+(native Android: Kotlin, Jetpack Compose, Seeker Connect), generated with:
+
+```sh
+npx solana-mobile@0.7.0 create peek --template kotlin-compose-minimal --skip-git --skip-install
+```
+
+| | |
+|---|---|
+| CLI | `solana-mobile` 0.7.0 |
+| Template | `kotlin-compose-minimal` 1.0.0, [solana-mobile/templates](https://github.com/solana-mobile/templates/tree/2818bb5fe76bdac628b325e3b2c6c457d7d3449e/mobile/kotlin-compose-minimal) at `2818bb5` |
+| In history | root commit `dbcd840`, the template exactly as the CLI emits it, then merged into Peek |
+| Kept | Gradle layout and version catalog, compileSdk 37, R8 release, `package.json` scripts, Seeker Connect for wallet sign-in |
+| Replaced | the sample screen and theme (by Peek's app under `io.github.lcbasu.peek`), newer catalog pins |
+
+Peek's first commits that morning were scaffolded by hand; the template came in
+the same day as a merged root commit, so history is merged, not rewritten.
+
 ### Wallet sign-in on an emulator
 
 Solana Mobile's open-source [fake wallet](https://github.com/solana-mobile/mobile-wallet-adapter/tree/main/android/fakewallet)
@@ -183,7 +261,8 @@ cd .fakewallet/mobile-wallet-adapter/android && ./gradlew :fakewallet:assembleDe
 adb install fakewallet/build/outputs/apk/v1/debug/fakewallet-v1-debug.apk
 ```
 
-Then tap **Connect wallet** in Peek. Each button on the wallet's screen hits one
+Then tap **Connect wallet** in Peek; with no certified Seeker Wallet installed,
+Seeker Connect falls back to this MWA wallet. Each button on the wallet's screen hits one
 state:
 
 | Fake wallet button | What Peek shows |
@@ -191,7 +270,7 @@ state:
 | Sign in | "Signed in as …", setup |
 | Decline, or Back | "Sign-in cancelled in your wallet." with Try again |
 | Simulate internal error | "Sign-in didn't finish." with plain copy and Try again |
-| Simulate sign in not supported | the adapter falls back to authorize + sign message (the same SIWS text, never a transaction); Peek checks it the same way |
+| Simulate sign in not supported | Seeker Connect falls back to authorize + sign message (the same SIWS text, never a transaction); Peek checks it the same way |
 
 The wallet's "Verification failed" line is expected: it checks
 `peek-sol.pages.dev/.well-known/assetlinks.json`, which needs the release
@@ -221,8 +300,10 @@ samples, not real tokens.
 
 ## Credits
 
-Data by [CoinGecko API](https://www.coingecko.com/en/api). Built on
-[Solana Mobile Wallet Adapter](https://github.com/solana-mobile/mobile-wallet-adapter).
+Data by [CoinGecko API](https://www.coingecko.com/en/api). Started from Solana
+Mobile's [kotlin-compose-minimal template](https://github.com/solana-mobile/templates/tree/main/mobile/kotlin-compose-minimal);
+wallet sign-in through [Seeker Connect](https://github.com/solana-mobile/seeker-connect)
+over [Mobile Wallet Adapter](https://github.com/solana-mobile/mobile-wallet-adapter).
 Fonts: Instrument Serif and Inter, both under the SIL Open Font License
 (`licenses/`). Built for the Long Tail hackathon, Seeker track.
 
