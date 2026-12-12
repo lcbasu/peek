@@ -7,13 +7,13 @@ import com.solana.mobilewalletadapter.clientlib.MobileWalletAdapter
 import com.solana.mobilewalletadapter.clientlib.Solana
 import com.solana.mobilewalletadapter.clientlib.TransactionResult
 import com.solana.mobilewalletadapter.clientlib.protocol.JsonRpc20Client
-import com.solana.mobilewalletadapter.clientlib.protocol.MobileWalletAdapterClient.AuthorizationResult.SignInResult as MwaSignInResult
 import com.solana.mobilewalletadapter.common.ProtocolContract
 import com.solana.mobilewalletadapter.common.signin.SignInWithSolana
 import io.github.lcbasu.peek.core.SolanaAddress
 import io.github.lcbasu.peek.net.Clock
 import java.util.concurrent.CancellationException
 import java.util.concurrent.TimeoutException
+import com.solana.mobilewalletadapter.clientlib.protocol.MobileWalletAdapterClient.AuthorizationResult.SignInResult as MwaSignInResult
 
 /**
  * Mobile Wallet Adapter authorize + Sign In With Solana, mainnet. This is the only call Peek makes
