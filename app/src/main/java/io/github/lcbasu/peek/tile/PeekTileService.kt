@@ -7,6 +7,7 @@ import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import io.github.lcbasu.peek.R
+import io.github.lcbasu.peek.app.graph
 import io.github.lcbasu.peek.ui.sheet.SheetActivity
 
 /**
@@ -14,6 +15,17 @@ import io.github.lcbasu.peek.ui.sheet.SheetActivity
  * the clipboard once it has focus (Android only allows that to the focused app).
  */
 class PeekTileService : TileService() {
+    // Setup's "Quick Settings tile" row reads this, so it stays right after a restart or removal.
+    override fun onTileAdded() {
+        super.onTileAdded()
+        graph.sessions.setTileAdded(true)
+    }
+
+    override fun onTileRemoved() {
+        super.onTileRemoved()
+        graph.sessions.setTileAdded(false)
+    }
+
     override fun onStartListening() {
         super.onStartListening()
         qsTile?.apply {

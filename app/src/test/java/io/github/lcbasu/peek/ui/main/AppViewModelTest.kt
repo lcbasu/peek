@@ -102,5 +102,15 @@ class AppViewModelTest {
     fun `tile added is remembered`() {
         vm.tileAdded()
         assertTrue(vm.state.value.tileAdded)
+        assertTrue(sessions.tileAdded.value)
+    }
+
+    @Test
+    fun `tile added survives a restart and follows removal`() {
+        sessions.setTileAdded(true)
+        // A new ViewModel over the same store, as after the process is killed and relaunched.
+        assertTrue(AppViewModel(sessions, chain).state.value.tileAdded)
+        sessions.setTileAdded(false)
+        assertFalse(AppViewModel(sessions, chain).state.value.tileAdded)
     }
 }

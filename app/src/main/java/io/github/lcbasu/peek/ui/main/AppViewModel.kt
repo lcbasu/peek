@@ -49,7 +49,6 @@ class AppViewModel(
 ) : ViewModel() {
     private val step = MutableStateFlow(OnboardingStep.WELCOME)
     private val signIn = MutableStateFlow<SignInState>(SignInState.Idle)
-    private val tileAdded = MutableStateFlow(false)
 
     val state: StateFlow<AppState> =
         combine(
@@ -57,13 +56,19 @@ class AppViewModel(
             step,
             sessions.session,
             signIn,
-            tileAdded,
+            sessions.tileAdded,
         ) { onboarded, current, session, attempt, tile ->
             AppState(onboarded, current, session, attempt, tile)
         }.stateIn(
             viewModelScope,
             SharingStarted.Eagerly,
-            AppState(sessions.onboarded.value, OnboardingStep.WELCOME, sessions.session.value, SignInState.Idle, false),
+            AppState(
+                sessions.onboarded.value,
+                OnboardingStep.WELCOME,
+                sessions.session.value,
+                SignInState.Idle,
+                sessions.tileAdded.value,
+            ),
         )
 
     /** Runs one wallet sign-in. Success moves on to setup and starts the read-only Genesis check. */
@@ -99,9 +104,7 @@ class AppViewModel(
 
     fun signOut() = sessions.clear()
 
-    fun tileAdded() {
-        tileAdded.value = true
-    }
+    fun tileAdded() = sessions.setTileAdded(true)
 
     /** A failed Genesis lookup only means no badge; it never blocks sign-in. */
     private suspend fun checkGenesis(session: WalletSession) {

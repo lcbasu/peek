@@ -7,16 +7,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** The signed-in wallet and whether onboarding is done. */
+/** The signed-in wallet, whether onboarding is done, and whether the Quick Settings tile is added. */
 interface SessionStore {
     val session: StateFlow<WalletSession?>
     val onboarded: StateFlow<Boolean>
+    val tileAdded: StateFlow<Boolean>
 
     fun save(session: WalletSession)
 
     fun clear()
 
     fun setOnboarded()
+
+    /** Kept across restarts: set from the add-tile dialog and from TileService.onTileAdded/Removed. */
+    fun setTileAdded(added: Boolean)
 }
 
 /**
@@ -29,9 +33,11 @@ class PrefsSessionStore(
     private val prefs: SharedPreferences = context.getSharedPreferences(FILE, Context.MODE_PRIVATE)
     private val sessionState = MutableStateFlow(read())
     private val onboardedState = MutableStateFlow(prefs.getBoolean(KEY_ONBOARDED, false))
+    private val tileState = MutableStateFlow(prefs.getBoolean(KEY_TILE_ADDED, false))
 
     override val session: StateFlow<WalletSession?> = sessionState.asStateFlow()
     override val onboarded: StateFlow<Boolean> = onboardedState.asStateFlow()
+    override val tileAdded: StateFlow<Boolean> = tileState.asStateFlow()
 
     override fun save(session: WalletSession) {
         prefs
@@ -60,6 +66,11 @@ class PrefsSessionStore(
         onboardedState.value = true
     }
 
+    override fun setTileAdded(added: Boolean) {
+        prefs.edit().putBoolean(KEY_TILE_ADDED, added).apply()
+        tileState.value = added
+    }
+
     private fun read(): WalletSession? {
         val address = prefs.getString(KEY_ADDRESS, null)?.let { SolanaAddress.parseOrNull(it) } ?: return null
         val token = prefs.getString(KEY_TOKEN, null) ?: return null
@@ -78,6 +89,7 @@ class PrefsSessionStore(
         const val KEY_SIGNED_IN_AT = "signed_in_at"
         const val KEY_GENESIS = "genesis"
         const val KEY_ONBOARDED = "onboarded"
+        const val KEY_TILE_ADDED = "tile_added"
     }
 }
 
@@ -88,8 +100,10 @@ class MemorySessionStore(
 ) : SessionStore {
     private val sessionState = MutableStateFlow(initial)
     private val onboardedState = MutableStateFlow(onboarded)
+    private val tileState = MutableStateFlow(false)
     override val session: StateFlow<WalletSession?> = sessionState.asStateFlow()
     override val onboarded: StateFlow<Boolean> = onboardedState.asStateFlow()
+    override val tileAdded: StateFlow<Boolean> = tileState.asStateFlow()
 
     override fun save(session: WalletSession) {
         sessionState.value = session
@@ -101,5 +115,9 @@ class MemorySessionStore(
 
     override fun setOnboarded() {
         onboardedState.value = true
+    }
+
+    override fun setTileAdded(added: Boolean) {
+        tileState.value = added
     }
 }
