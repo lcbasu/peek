@@ -45,10 +45,29 @@ The film is code: [`film/`](film) rebuilds it from emulator captures.
 
 ## Install
 
-Download the APK from [Releases](https://github.com/lcbasu/peek/releases)
-(Android 10+). Any [Mobile Wallet Adapter](https://docs.solanamobile.com) wallet
-works for sign-in; on Seeker, Seed Vault signs. Sign-in is optional: without
-it Peek still checks tokens, it just can't tell you what you hold.
+1. On your phone (Android 10+), open the [latest Release](https://github.com/lcbasu/peek/releases/latest)
+   and download `peek-vX.Y.Z.apk`.
+2. Open the file. When Android asks, allow your browser to install unknown apps.
+3. Open Peek. Sign-in is optional: any [Mobile Wallet Adapter](https://docs.solanamobile.com)
+   wallet works, and on Seeker, Seed Vault signs. Without it Peek still checks
+   tokens; it just can't tell you what you hold.
+
+Each Release is debug-signed with a key made fresh for that build, so to move
+to a newer Release, uninstall the old one first.
+
+### Verify the APK
+
+Every Release lists the APK's SHA-256 in its notes and in `SHA256SUMS`. Check it
+before installing:
+
+```sh
+sha256sum -c SHA256SUMS          # Linux; prints "peek-vX.Y.Z.apk: OK"
+shasum -a 256 peek-vX.Y.Z.apk    # macOS; compare with SHA256SUMS
+```
+
+A mismatch means the file is not the one CI built: delete it. The
+[release workflow](.github/workflows/release.yml) builds each APK from its tag
+in public CI; the run's log shows the same hash.
 
 ## Three ways in
 
