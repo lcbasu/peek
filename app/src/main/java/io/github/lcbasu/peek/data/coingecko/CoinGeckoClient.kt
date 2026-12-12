@@ -16,29 +16,29 @@ class CoinGeckoClient(
     private val config: CoinGeckoConfig,
     private val http: HttpExecutor,
     private val json: Json = PeekJson,
-) {
-    suspend fun tokenInfo(token: SolanaAddress): TokenInfoResponse = get("$TOKENS/$token/info")
+) : TokenDataSource {
+    override suspend fun tokenInfo(token: SolanaAddress): TokenInfoResponse = get("$TOKENS/$token/info")
 
     /** Pools that trade [token], biggest by volume and liquidity first, with their tokens and DEX. */
-    suspend fun tokenPools(token: SolanaAddress): PoolListResponse =
+    override suspend fun tokenPools(token: SolanaAddress): PoolListResponse =
         get("$TOKENS/$token/pools", mapOf(INCLUDE to INCLUDE_ALL))
 
-    suspend fun pool(address: String): PoolResponse = get("$POOLS/$address", mapOf(INCLUDE to INCLUDE_ALL))
+    override suspend fun pool(address: String): PoolResponse = get("$POOLS/$address", mapOf(INCLUDE to INCLUDE_ALL))
 
-    suspend fun topHolders(token: SolanaAddress): TopHoldersResponse =
+    override suspend fun topHolders(token: SolanaAddress): TopHoldersResponse =
         get("$TOKENS/$token/top_holders", mapOf("holders" to TOP_HOLDERS_COUNT.toString()))
 
     /** The last day of trades in [pool], with buy/sell relative to [token]. */
-    suspend fun trades(
+    override suspend fun trades(
         pool: String,
         token: SolanaAddress,
     ): TradesResponse = get("$POOLS/$pool/trades", mapOf("token" to token.value, "trading_period" to "1d"))
 
     /** Hourly candles for the last [hours], priced in USD for [token]. */
-    suspend fun hourlyCandles(
+    override suspend fun hourlyCandles(
         pool: String,
         token: SolanaAddress,
-        hours: Int = CANDLE_HOURS,
+        hours: Int,
     ): OhlcvResponse =
         get(
             "$POOLS/$pool/ohlcv/hour",
@@ -46,11 +46,11 @@ class CoinGeckoClient(
         )
 
     /** Pools matching a symbol, name or (case-insensitive) address, Solana only. */
-    suspend fun searchPools(query: String): PoolListResponse =
+    override suspend fun searchPools(query: String): PoolListResponse =
         get("onchain/search/pools", mapOf("query" to query, "network" to NETWORK, INCLUDE to INCLUDE_ALL))
 
     /** USD prices keyed by address; tokens CoinGecko does not price are absent. */
-    suspend fun tokenPrices(tokens: List<SolanaAddress>): Map<String, Double> =
+    override suspend fun tokenPrices(tokens: List<SolanaAddress>): Map<String, Double> =
         tokens
             .distinct()
             .chunked(MAX_PRICE_ADDRESSES)

@@ -108,7 +108,7 @@ class CoinGeckoClientTest {
     fun `hourly candles ask for 24 hours in usd`() =
         runTest {
             respond("ohlcv_moon.json")
-            client().hourlyCandles(Fixtures.MOON_POOL, Fixtures.MOON)
+            client().hourlyCandles(Fixtures.MOON_POOL, Fixtures.MOON, CoinGeckoClient.CANDLE_HOURS)
             val url = server.takeRequest().url
             assertEquals("/api/v3/onchain/networks/solana/pools/${Fixtures.MOON_POOL}/ohlcv/hour", url.encodedPath)
             assertEquals("24", url.queryParameter("limit"))
