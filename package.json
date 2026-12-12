@@ -1,0 +1,22 @@
+{
+  "name": "peek",
+  "scripts": {
+    "build": "./gradlew assembleDebug",
+    "ci": "./gradlew ktlintCheck detekt testDebugUnitTest assembleDebug",
+    "test": "./gradlew testDebugUnitTest"
+  },
+  "description": "Peek: check any Solana token from any app's text menu. Native Android (Kotlin, Jetpack Compose), started from the Solana Mobile kotlin-compose-minimal template.",
+  "displayName": "Peek",
+  "keywords": [
+    "android",
+    "coingecko",
+    "jetpack-compose",
+    "kotlin",
+    "mobile-wallet-adapter",
+    "seeker-connect",
+    "solana"
+  ],
+  "private": true,
+  "usecase": "Mobile",
+  "version": "1.0.0"
+}
